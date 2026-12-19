@@ -14,6 +14,8 @@ import {
   listAssessments,
   listSessions,
   listStudents,
+  rememberPassword,
+  checkStudentPassword,
   reviewAssessment,
   setDeviceProfiles,
   toDeviceProfile,
@@ -227,7 +229,8 @@ function Dashboard({ fid }: { fid: string }) {
               <button
                 className="btn soft"
                 onClick={() => {
-                  setDeviceProfiles(students.map(toDeviceProfile));
+                  const old = getDeviceProfiles();
+                  setDeviceProfiles(students.map((s) => ({ ...toDeviceProfile(s), pw: old.find((o) => o.slug === s.slug)?.pw })));
                   setMsg('');
                   load();
                 }}
@@ -235,6 +238,9 @@ function Dashboard({ fid }: { fid: string }) {
                 {deviceOk ? 'Đã thiết lập, cập nhật lại' : 'Thiết lập máy này'}
               </button>
             </div>
+            {deviceOk && <QuickEntry students={students} onDone={() => (setMsg(''), load())} />}
+          </div>
+          <div className="grid g2" style={{ marginTop: 16 }}>
             <div className="card stack">
               <h3>Sao lưu dữ liệu</h3>
               <p className="small muted">Tải toàn bộ hồ sơ, bài đánh giá và buổi học của cả ba con về máy (file JSON).</p>
@@ -246,6 +252,64 @@ function Dashboard({ fid }: { fid: string }) {
         </section>
       )}
     </>
+  );
+}
+
+/** Cho con vào không cần gõ mật khẩu trên máy này: máy nhớ mật khẩu của từng con */
+function QuickEntry({ students, onDone }: { students: Student[]; onDone: () => void }) {
+  const dev = getDeviceProfiles();
+  const [pws, setPws] = useState<Record<string, string>>({});
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="card stack">
+      <h3>Vào không cần mật khẩu trên máy này</h3>
+      <p className="small muted">
+        Nhập mật khẩu của con một lần, máy sẽ nhớ và con chỉ cần bấm vào thẻ của mình. Lưu ý: trên máy dùng chung, ai bấm thẻ nào cũng vào được hồ sơ đó.
+      </p>
+      {students.map((s) => {
+        const on = !!dev.find((d) => d.slug === s.slug)?.pw;
+        return (
+          <div key={s.slug} className="row">
+            <b style={{ minWidth: 90 }}>{s.displayName}</b>
+            {on ? (
+              <>
+                <span className="badge good">Đang bật</span>
+                <button className="btn ghost sm" onClick={() => (rememberPassword(s.slug, undefined), onDone())}>
+                  Tắt
+                </button>
+              </>
+            ) : (
+              <input type="text" placeholder="mật khẩu của con" value={pws[s.slug] ?? ''} onChange={(e) => setPws({ ...pws, [s.slug]: e.target.value })} style={{ flex: 1, minWidth: 140 }} autoComplete="off" />
+            )}
+          </div>
+        );
+      })}
+      {err && <div className="err">{err}</div>}
+      <button
+        className="btn sm"
+        disabled={busy || !Object.values(pws).some((x) => x.length >= 6)}
+        onClick={async () => {
+          setBusy(true);
+          setErr('');
+          for (const [slug, pw] of Object.entries(pws)) {
+            if (pw.length < 6) continue;
+            const s = students.find((x) => x.slug === slug)!;
+            try {
+              await checkStudentPassword(s.loginEmail, pw);
+              rememberPassword(slug, pw);
+            } catch {
+              setErr(`Mật khẩu của ${s.displayName} chưa đúng.`);
+            }
+          }
+          setPws({});
+          setBusy(false);
+          onDone();
+        }}
+      >
+        Lưu
+      </button>
+    </div>
   );
 }
 

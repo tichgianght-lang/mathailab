@@ -24,6 +24,8 @@ export interface DeviceProfile {
   grade: number;
   color: string;
   loginEmail: string;
+  /** Mật khẩu nhớ trên máy để con vào không cần gõ (bố mẹ bật trong Parent Dashboard) */
+  pw?: string;
 }
 const DEVICE_KEY = 'minhailab-device-v1';
 export function getDeviceProfiles(): DeviceProfile[] {
@@ -35,6 +37,9 @@ export function getDeviceProfiles(): DeviceProfile[] {
 }
 export function setDeviceProfiles(list: DeviceProfile[]) {
   localStorage.setItem(DEVICE_KEY, JSON.stringify(list));
+}
+export function rememberPassword(slug: string, pw: string | undefined) {
+  setDeviceProfiles(getDeviceProfiles().map((d) => (d.slug === slug ? { ...d, pw } : d)));
 }
 export const toDeviceProfile = (s: Student): DeviceProfile => ({
   id: s.id,
@@ -99,6 +104,13 @@ export async function createStudentAccount(familyId: string, slug: string, passw
   };
   await setDoc(doc(db, 'students', s.id), s);
   return s;
+}
+
+/** Kiểm tra mật khẩu của con bằng app phụ (không đăng xuất phụ huynh) */
+export async function checkStudentPassword(email: string, pw: string) {
+  const a = creatorAuth();
+  await signInWithEmailAndPassword(a, email, pw);
+  await signOut(a);
 }
 
 /** Đổi mật khẩu của con: cần mật khẩu cũ (Firebase không cho đổi hộ khi không có máy chủ quản trị) */
