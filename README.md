@@ -1,0 +1,70 @@
+# MING MATH & AI LAB
+
+**THINK · EXPLORE · CREATE · MASTER**
+
+Phòng thí nghiệm tri thức cho ba chị em Minh Châu (lớp 4), Minh Tú và Minh Hà (lớp 2):
+Toán nâng cao, lập trình, trí tuệ nhân tạo, và ôn thi lớp 6 UMS cho Minh Châu.
+
+- Địa chỉ dự kiến: https://tichgianght-lang.github.io/minhailab/
+- Firebase (bản thử): project `ming-lab-dev`. Production (`ming-lab-prod`) chỉ tạo khi phụ huynh đồng ý.
+- Thiết kế đầy đủ: báo cáo giai đoạn 1 (Claude Doc của phụ huynh).
+
+## Công nghệ
+
+React 19 + TypeScript + Vite, Firebase Authentication, Cloud Firestore. Trang tĩnh, chạy trên GitHub Pages.
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `src/content/` | Nội dung học: bài khám phá xuất phát lớp 2 (đề A, đề B), lớp 4; `ums/` nội dung ôn thi UMS |
+| `src/lib/` | Firebase, mô hình dữ liệu, chấm bài, truy cập dữ liệu |
+| `src/pages/` | Trang chủ, khu học sinh, bài làm, Parent Dashboard |
+| `firestore.rules` | Quy tắc bảo mật |
+| `tests/` | Test quy tắc bảo mật (emulator) và test đáp án Toán |
+
+## Dữ liệu
+
+```
+families/{uid phụ huynh}            parents[], settings
+students/{familyId}_{slug}          hồ sơ: tên gọi, lớp, hồ sơ năng lực, mục tiêu, cấp độ 7 nhóm Toán, XP, huy hiệu
+  /assessments/{testId}_{partId}    bài khám phá xuất phát: câu trả lời, lý do chưa làm được, ghi chú bố mẹ
+  /sessions/{auto}                  nhật ký buổi học
+  /ums/{weekId}_{sessionId}         kết quả buổi ôn UMS (Minh Châu)
+```
+
+Không lưu ngày sinh, trường, ảnh, email thật của các con. Tài khoản của con có dạng
+`<tên>.<mã>@students.minhailab.example` (không phải email thật, chỉ để đăng nhập).
+
+## Bảo mật
+
+- Phụ huynh đăng nhập Google; mỗi con một tài khoản riêng do bố mẹ tạo trong Parent Dashboard.
+- Con chỉ đọc được hồ sơ của chính mình; chỉ ghi được bài làm, buổi học, XP (tăng tối đa 100 mỗi lần), huy hiệu.
+- Cấp độ, mục tiêu tuần, chặng lập trình: chỉ phụ huynh đổi.
+- Không ai xóa được hồ sơ từ ứng dụng.
+- Cấu hình Firebase web trong `src/lib/firebase.ts` là thông tin công khai, không phải mật khẩu.
+
+## Chạy trên máy
+
+```bash
+npm ci
+npm run test                 # test đáp án và chấm bài
+npm run test:rules           # test quy tắc bảo mật (cần Java 21, firebase-tools 14)
+# Chạy thử với emulator:
+npx firebase emulators:start --only auth,firestore --project demo-minhailab
+npm run dev:emu              # http://127.0.0.1:5173/minhailab/
+```
+
+## Triển khai
+
+1. **Quy tắc Firestore** (mỗi khi `firestore.rules` đổi): Firebase console › Firestore Database › tab Quy tắc ›
+   dán toàn bộ `firestore.rules` › Xuất bản. Hoặc `npx firebase deploy --only firestore:rules --project ming-lab-dev`.
+2. **Trang web**: push lên nhánh `main`, GitHub Actions (`.github/workflows/deploy.yml`) chạy test, build và đưa lên Pages.
+   Lần đầu: GitHub › Settings › Pages › Source: **GitHub Actions**.
+3. Firebase Authentication › Cài đặt › Miền được ủy quyền phải có `tichgianght-lang.github.io`.
+
+## Quản trị
+
+- **Thêm máy mới cho con:** bố mẹ mở Parent Dashboard trên máy đó › “Thiết lập máy này”.
+- **Đổi mật khẩu con:** hiện cần mật khẩu cũ. Quên mật khẩu: Firebase console › Authentication › xóa tài khoản của con,
+  rồi tạo lại trong Parent Dashboard (hồ sơ học tập vẫn còn, cần cập nhật `authUid` – sẽ có nút trong bản sau).
+- **Sao lưu:** Parent Dashboard › “Tải file sao lưu” (JSON).
+- **Thêm tuần UMS mới:** thêm file JSON cùng định dạng app lớp 4 cũ vào `src/content/ums/` và khai báo trong `index.ts`.

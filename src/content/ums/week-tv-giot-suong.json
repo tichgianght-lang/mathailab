@@ -1,0 +1,355 @@
+{
+ "id": "tv-giot-suong",
+ "title": "Bài luyện Tiếng Việt: Giọt sương nhỏ",
+ "sessions": [
+  {
+   "id": "a",
+   "day": 0,
+   "subject": "vn",
+   "title": "Đọc hiểu: Giọt sương nhỏ",
+   "minutes": 20,
+   "goal": "Đọc kỹ, tìm chi tiết trong bài trước khi chọn. Mỗi câu chỉ chọn MỘT đáp án.",
+   "theory": "**Mẹo đọc hiểu:** đọc câu hỏi trước, quay lại bài tìm đúng câu văn chứa ý đó.\nVới câu hỏi có chữ **KHÔNG**, gạch chân chữ KHÔNG trước khi làm.",
+   "passage": "Một buổi sớm mùa thu, giọt sương nhỏ đậu trên chiếc lá cỏ non. Nắng sớm chiếu vào, giọt sương lấp lánh như một hạt ngọc. Cô hoa cúc bên cạnh trầm trồ: \"Chà, bạn đẹp quá! Cả khu vườn không ai sáng bằng bạn.\" Giọt sương kiêu hãnh ngẩng cao đầu. Nó muốn nằm mãi trên lá để ai đi qua cũng phải ngắm nhìn.\nNhưng mặt trời càng lên cao, nắng càng gắt. Giọt sương thấy mình nhỏ dần. Nó lo lắng: \"Chẳng mấy chốc nữa mình sẽ biến mất, chẳng ai còn nhớ đến mình.\"\nĐúng lúc ấy, nó nghe dưới gốc có tiếng thì thầm yếu ớt. Đó là bác rễ cỏ đang khát khô vì mấy hôm trời không mưa. Giọt sương ngập ngừng một lúc rồi khẽ lăn xuống, thấm vào lòng đất. Bác rễ cỏ uống từng chút nước mát, khẽ nói: \"Cảm ơn cháu nhé!\"\nMấy hôm sau, chiếc lá cỏ xanh mướt, vươn cao hơn hẳn. Không còn ai nhìn thấy giọt sương, nhưng màu xanh của cỏ chính là niềm vui mà nó để lại.",
+   "questions": [
+    {
+     "type": "mc",
+     "question": "Lúc đầu, giọt sương muốn nằm mãi trên lá vì:",
+     "options": [
+      "Nó sợ rơi xuống đất sẽ bị bẩn.",
+      "Nó muốn mọi người ngắm nhìn và khen mình.",
+      "Nó muốn giúp chiếc lá khỏi khô.",
+      "Cô hoa cúc nhờ nó ở lại."
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "vn-reading"
+     ],
+     "passage": true,
+     "explain": "\"Nó muốn nằm mãi trên lá để ai đi qua cũng phải ngắm nhìn.\""
+    },
+    {
+     "type": "tf",
+     "question": "Giọt sương lo lắng vì thấy mình nhỏ dần.",
+     "answer": true,
+     "level": 1,
+     "topics": [
+      "vn-reading"
+     ],
+     "passage": true,
+     "explain": "Đúng: \"Giọt sương thấy mình nhỏ dần. Nó lo lắng...\""
+    },
+    {
+     "type": "tf",
+     "question": "Bác rễ cỏ khát vì bị nắng chiếu cả ngày.",
+     "answer": false,
+     "level": 2,
+     "topics": [
+      "vn-reading"
+     ],
+     "passage": true,
+     "explain": "Sai: rễ cỏ khát vì mấy hôm trời không mưa. Bẫy đọc lướt."
+    },
+    {
+     "type": "tf",
+     "question": "Giọt sương lăn xuống ngay, không hề ngần ngừ.",
+     "answer": false,
+     "level": 2,
+     "topics": [
+      "vn-reading"
+     ],
+     "passage": true,
+     "explain": "Sai: giọt sương \"ngập ngừng một lúc\" rồi mới lăn xuống."
+    },
+    {
+     "type": "tf",
+     "question": "Sau khi giọt sương thấm xuống đất, cỏ xanh tốt hơn.",
+     "answer": true,
+     "level": 1,
+     "topics": [
+      "vn-reading"
+     ],
+     "passage": true,
+     "explain": "Đúng: \"chiếc lá cỏ xanh mướt, vươn cao hơn hẳn\"."
+    },
+    {
+     "type": "fill",
+     "question": "Sắp xếp các sự việc theo thứ tự. Viết 4 số theo thứ tự các dòng, ví dụ 1-2-3-4.\n(dòng 1) Giọt sương nghe tiếng bác rễ cỏ thì thầm.\n(dòng 2) Cô hoa cúc khen giọt sương đẹp.\n(dòng 3) Chiếc lá cỏ xanh mướt, vươn cao.\n(dòng 4) Nắng gắt làm giọt sương nhỏ dần.",
+     "answer": [
+      "3-1-4-2",
+      "3142",
+      "3 1 4 2",
+      "3,1,4,2"
+     ],
+     "level": 2,
+     "topics": [
+      "vn-reading"
+     ],
+     "passage": true,
+     "explain": "Dòng 1 xảy ra thứ 3, dòng 2 thứ 1, dòng 3 thứ 4, dòng 4 thứ 2: 3-1-4-2."
+    },
+    {
+     "type": "mc",
+     "question": "Điều nào KHÔNG phải là bài học của câu chuyện?",
+     "options": [
+      "Niềm vui thật sự đến từ việc giúp đỡ người khác.",
+      "Được khen đẹp quan trọng hơn làm điều có ích.",
+      "Kiêu hãnh vì vẻ đẹp bên ngoài chỉ là điều ngắn ngủi.",
+      "Những điều nhỏ bé cũng có thể mang lại ích lợi lớn."
+     ],
+     "answer": 1,
+     "level": 2,
+     "topics": [
+      "vn-reading"
+     ],
+     "passage": true,
+     "explain": "B ngược với câu chuyện. Câu hỏi có chữ KHÔNG: gạch chân trước khi làm."
+    },
+    {
+     "type": "open",
+     "question": "Câu chuyện này và bài \"Ngụ ngôn về ngọn nến\" giống nhau ở điểm nào? Viết 1–2 câu.",
+     "level": 3,
+     "topics": [
+      "vn-reading"
+     ],
+     "explain": "Gợi ý: niềm vui thật sự là được giúp ích cho người khác, dù mình phải tan đi hay biến mất; không nên kiêu hãnh, tự mãn. Viết được một ý là đạt."
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "day": 2,
+   "subject": "vn",
+   "title": "Từ loại: danh từ hay tính từ?",
+   "minutes": 20,
+   "goal": "Phân biệt danh từ và tính từ theo ngữ cảnh.",
+   "theory": "**Thử thêm \"rất\":** câu vẫn ổn thì là tính từ (Em rất hạnh phúc).\n**Thử \"của\", \"những\", \"trong\":** từ đi với \"của ai\", \"những\", \"một\" hoặc đứng sau \"trong\", \"trên\" thường là danh từ (hạnh phúc của nó, trong bóng tối, niềm vui).\nTừ ghép chứa tiếng chỉ tính chất vẫn có thể là danh từ: bóng tối, ánh sáng, nỗi buồn.",
+   "questions": [
+    {
+     "type": "mc",
+     "question": "(1) Giọt sương rất **vui**. Từ \"vui\" là:",
+     "options": [
+      "Danh từ",
+      "Tính từ"
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "vn-grammar"
+     ],
+     "explain": "Thêm được \"rất\": tính từ."
+    },
+    {
+     "type": "mc",
+     "question": "(2) Màu xanh của cỏ là **niềm vui** của giọt sương. Từ \"niềm vui\" là:",
+     "options": [
+      "Danh từ",
+      "Tính từ"
+     ],
+     "answer": 0,
+     "level": 2,
+     "topics": [
+      "vn-grammar"
+     ],
+     "explain": "\"niềm vui của giọt sương\": danh từ."
+    },
+    {
+     "type": "mc",
+     "question": "(3) Bác rễ cỏ cảm thấy **mát**. Từ \"mát\" là:",
+     "options": [
+      "Danh từ",
+      "Tính từ"
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "vn-grammar"
+     ],
+     "explain": "\"cảm thấy rất mát\": tính từ."
+    },
+    {
+     "type": "mc",
+     "question": "(4) Giọt sương mang lại **sự mát lành** cho rễ cỏ. Từ \"sự mát lành\" là:",
+     "options": [
+      "Danh từ",
+      "Tính từ"
+     ],
+     "answer": 0,
+     "level": 2,
+     "topics": [
+      "vn-grammar"
+     ],
+     "explain": "Có \"sự\" đứng trước: danh từ."
+    },
+    {
+     "type": "mc",
+     "question": "(5) Giọt sương **sáng** lấp lánh. Từ \"sáng\" là:",
+     "options": [
+      "Danh từ",
+      "Tính từ"
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "vn-grammar"
+     ],
+     "explain": "Chỉ tính chất: tính từ."
+    },
+    {
+     "type": "mc",
+     "question": "(6) **Ánh sáng** mặt trời chiếu xuống khu vườn. Từ \"ánh sáng\" là:",
+     "options": [
+      "Danh từ",
+      "Tính từ"
+     ],
+     "answer": 0,
+     "level": 2,
+     "topics": [
+      "vn-grammar"
+     ],
+     "explain": "Từ ghép chỉ sự vật: danh từ."
+    },
+    {
+     "type": "mc",
+     "question": "Câu \"Bác rễ cỏ uống từng chút nước mát trong lòng đất ẩm.\" có mấy tính từ?",
+     "options": [
+      "Một",
+      "Hai",
+      "Ba"
+     ],
+     "answer": 1,
+     "level": 2,
+     "topics": [
+      "vn-grammar"
+     ],
+     "explain": "Hai tính từ: mát, ẩm. \"lòng đất\", \"nước\", \"rễ cỏ\" là danh từ; \"uống\" là động từ."
+    },
+    {
+     "type": "mc",
+     "question": "Từ nào KHÔNG cùng từ loại với các từ còn lại?",
+     "options": [
+      "lấp lánh",
+      "khát khô",
+      "bóng đêm",
+      "yếu ớt"
+     ],
+     "answer": 2,
+     "level": 2,
+     "topics": [
+      "vn-grammar"
+     ],
+     "explain": "\"bóng đêm\" là danh từ, ba từ còn lại là tính từ."
+    },
+    {
+     "type": "open",
+     "question": "Đặt hai câu: câu 1 có từ \"buồn\" là tính từ, câu 2 có từ \"nỗi buồn\" là danh từ.",
+     "level": 3,
+     "topics": [
+      "vn-grammar"
+     ],
+     "explain": "Ví dụ: \"Em rất buồn vì bạn thân chuyển trường.\" – \"Nỗi buồn của em vơi đi khi nhận được thư của bạn.\""
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "day": 4,
+   "subject": "vn",
+   "title": "Nhân hóa: ba cách",
+   "minutes": 20,
+   "goal": "Nhận ra đúng cách nhân hóa bằng dấu hiệu trong câu.",
+   "theory": "**Ba cách nhân hóa:**\n1. Gọi vật bằng từ gọi người (chị gió, ông mặt trời).\n2. Tả vật bằng từ chỉ hoạt động, tính chất của người (ngọn nến mỉm cười).\n3. Trò chuyện, xưng hô với vật như với người (Trâu ơi...).\n**Bước làm:** tìm sự vật được nhân hóa → gạch chân từ làm nó giống người → hỏi đó là từ gọi, từ tả, hay lời nói với vật. Chỉ chọn \"Cả A và B\" khi tìm được dấu hiệu của cả hai cách.",
+   "questions": [
+    {
+     "type": "mc",
+     "question": "\"Những bông cúc ngoài vườn đang mỉm cười đón nắng.\" dùng cách nhân hóa nào?",
+     "options": [
+      "Gọi vật bằng từ gọi người",
+      "Tả vật bằng từ chỉ hoạt động, tính chất của người",
+      "Trò chuyện, xưng hô với vật như với người"
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "vn-rhetoric"
+     ],
+     "explain": "\"mỉm cười\", \"đón\" là hoạt động của người."
+    },
+    {
+     "type": "mc",
+     "question": "\"Chị tre, chị trúc đứng cạnh nhau bên bờ ao.\" dùng cách nhân hóa nào?",
+     "options": [
+      "Gọi vật bằng từ gọi người",
+      "Tả vật bằng từ chỉ hoạt động, tính chất của người",
+      "Trò chuyện, xưng hô với vật như với người"
+     ],
+     "answer": 0,
+     "level": 1,
+     "topics": [
+      "vn-rhetoric"
+     ],
+     "explain": "\"chị\" là từ gọi người."
+    },
+    {
+     "type": "mc",
+     "question": "\"Gà con ơi, đừng chạy xa mẹ nhé!\" dùng cách nhân hóa nào?",
+     "options": [
+      "Gọi vật bằng từ gọi người",
+      "Tả vật bằng từ chỉ hoạt động, tính chất của người",
+      "Trò chuyện, xưng hô với vật như với người"
+     ],
+     "answer": 2,
+     "level": 1,
+     "topics": [
+      "vn-rhetoric"
+     ],
+     "explain": "\"Gà con ơi\" là lời nói với con vật."
+    },
+    {
+     "type": "mc",
+     "question": "Câu \"Bác đồng hồ chăm chỉ tích tắc suốt ngày đêm.\" dùng cách nhân hóa nào?",
+     "options": [
+      "Gọi vật bằng từ gọi người.",
+      "Tả vật bằng từ chỉ tính chất của người.",
+      "Trò chuyện với vật như với người.",
+      "Cả A và B đều đúng."
+     ],
+     "answer": 3,
+     "level": 2,
+     "topics": [
+      "vn-rhetoric"
+     ],
+     "explain": "\"Bác\" là từ gọi người, \"chăm chỉ\" là tính chất của người: D."
+    },
+    {
+     "type": "open",
+     "question": "\"Ông trăng tròn sáng trên cao / Soi đường cho bé đi vào giấc mơ.\" Bạn Nam nói: \"Hai câu thơ này nhân hóa bằng cách trò chuyện với vật, vì có từ 'bé'.\" Theo con, Nam nói đúng hay sai? Vì sao?",
+     "level": 3,
+     "topics": [
+      "vn-rhetoric"
+     ],
+     "explain": "Nam sai. \"Bé\" là người được nhắc đến, không ai nói chuyện với trăng. Hai câu thơ nhân hóa bằng cách gọi trăng bằng từ gọi người (\"Ông trăng\")."
+    },
+    {
+     "type": "open",
+     "question": "Tìm trong bài \"Giọt sương nhỏ\" hai hình ảnh nhân hóa. Ghi từ ngữ nhân hóa và cách nhân hóa.",
+     "level": 3,
+     "topics": [
+      "vn-rhetoric"
+     ],
+     "explain": "Ví dụ: \"Cô hoa cúc... trầm trồ\" (gọi bằng từ gọi người + hoạt động của người); \"Giọt sương kiêu hãnh ngẩng cao đầu\" (tính chất, hoạt động của người); \"Bác rễ cỏ... thì thầm... Cảm ơn cháu nhé!\"."
+    },
+    {
+     "type": "open",
+     "question": "Viết một câu về cái cặp sách của con, dùng cả hai cách: gọi bằng từ gọi người và tả bằng từ chỉ hoạt động của người.",
+     "level": 3,
+     "topics": [
+      "vn-rhetoric"
+     ],
+     "explain": "Ví dụ: \"Anh cặp sách ngày nào cũng cõng sách vở, vui vẻ theo em đến trường.\""
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './lib/auth';
+import Home from './pages/Home';
+import { ParentHome, ParentStudent } from './pages/Parent';
+import PlacementRun from './pages/PlacementRun';
+import { ChallengePage, MathPage, StudentHub, TechPage, UmsPage } from './pages/StudentArea';
+import StudentLogin from './pages/StudentLogin';
+import UmsRun from './pages/UmsRun';
+
+function StudentOnly({ children }: { children: React.ReactNode }) {
+  const { ready, role } = useAuth();
+  if (!ready) return null;
+  return role === 'student' ? <>{children}</> : <Navigate to="/" replace />;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <HashRouter>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login/:slug" element={<StudentLogin />} />
+          <Route path="/s" element={<StudentOnly><StudentHub /></StudentOnly>} />
+          <Route path="/s/math" element={<StudentOnly><MathPage /></StudentOnly>} />
+          <Route path="/s/tech" element={<StudentOnly><TechPage /></StudentOnly>} />
+          <Route path="/s/challenge" element={<StudentOnly><ChallengePage /></StudentOnly>} />
+          <Route path="/s/ums" element={<StudentOnly><UmsPage /></StudentOnly>} />
+          <Route path="/s/ums/:weekId/:sessionId" element={<StudentOnly><UmsRun /></StudentOnly>} />
+          <Route path="/s/test/:partId" element={<StudentOnly><PlacementRun /></StudentOnly>} />
+          <Route path="/parent" element={<ParentHome />} />
+          <Route path="/parent/s/:sid" element={<ParentStudent />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </HashRouter>
+    </AuthProvider>
+  );
+}

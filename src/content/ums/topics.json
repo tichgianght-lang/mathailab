@@ -1,0 +1,134 @@
+{
+ "TOPICS": [
+  [
+   "Tiếng Anh (50 điểm)"
+  ],
+  [
+   "en-vocab",
+   "Từ vựng theo chủ đề",
+   "high"
+  ],
+  [
+   "en-tenses",
+   "Thì: hiện tại đơn, tiếp diễn, quá khứ đơn, tương lai",
+   "high"
+  ],
+  [
+   "en-compare",
+   "So sánh, giới từ, đại từ, tính từ sở hữu",
+   "high"
+  ],
+  [
+   "en-reading",
+   "Đọc hiểu đoạn 100–200 từ",
+   "high"
+  ],
+  [
+   "en-cloze",
+   "Đọc điền từ",
+   "high"
+  ],
+  [
+   "en-dialogue",
+   "Giao tiếp, hoàn thành hội thoại",
+   "mid"
+  ],
+  [
+   "en-phonics",
+   "Ngữ âm: -s/-es, -ed, trọng âm",
+   "mid"
+  ],
+  [
+   "en-sentence",
+   "Cấu trúc câu, sắp xếp câu",
+   "mid"
+  ],
+  [
+   "Toán và Khoa học tự nhiên (25 điểm)"
+  ],
+  [
+   "m-natural",
+   "Số tự nhiên, tính nhanh, dãy số",
+   "high"
+  ],
+  [
+   "m-fraction",
+   "Phân số",
+   "high"
+  ],
+  [
+   "m-decimal",
+   "Số thập phân, tỉ số phần trăm",
+   "high"
+  ],
+  [
+   "m-classic",
+   "Toán điển hình: tổng–hiệu, tổng–tỉ, trung bình cộng",
+   "high"
+  ],
+  [
+   "m-units",
+   "Đổi đơn vị đo",
+   "high"
+  ],
+  [
+   "m-geometry",
+   "Hình học: chu vi, diện tích, thể tích",
+   "high"
+  ],
+  [
+   "m-motion",
+   "Chuyển động đều",
+   "mid"
+  ],
+  [
+   "m-logic",
+   "Bài toán thực tiễn, suy luận, biểu đồ",
+   "mid"
+  ],
+  [
+   "sci",
+   "KHTN: chất, năng lượng, sinh vật, sức khỏe",
+   "mid"
+  ],
+  [
+   "Tiếng Việt và Khoa học xã hội (25 điểm)"
+  ],
+  [
+   "vn-reading",
+   "Đọc hiểu văn bản",
+   "high"
+  ],
+  [
+   "vn-vocab",
+   "Từ vựng: đồng nghĩa, trái nghĩa, từ ghép, từ láy",
+   "high"
+  ],
+  [
+   "vn-grammar",
+   "Từ loại, thành phần câu, câu ghép",
+   "high"
+  ],
+  [
+   "vn-rhetoric",
+   "Biện pháp tu từ",
+   "mid"
+  ],
+  [
+   "vn-spelling",
+   "Chính tả, dấu câu",
+   "mid"
+  ],
+  [
+   "vn-structure",
+   "Cấu tạo văn bản",
+   "mid"
+  ],
+  [
+   "khxh",
+   "Lịch sử, địa lí, đạo đức, kĩ năng sống",
+   "mid"
+  ]
+ ],
+ "PASSAGE": "My name is Lan. I am ten years old and I live in Hà Nội with my family. There are five people in my family: my father, my mother, my older brother, my younger sister and me. My father is a doctor. He works at a hospital and he gets up very early. My mother is a teacher. She teaches English at a primary school. My brother, Nam, is fourteen. He loves football and he plays it every afternoon. My sister is only five, so she goes to kindergarten. At weekends, we often visit our grandparents in the countryside. I love my family very much."
+}

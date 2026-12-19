@@ -1,0 +1,754 @@
+{
+ "id": "w1",
+ "title": "Tuần 1",
+ "sessions": [
+  {
+   "id": "s1",
+   "day": 0,
+   "subject": "en",
+   "title": "My family và thì hiện tại đơn",
+   "minutes": 15,
+   "goal": "Thuộc 15 từ về gia đình và biết khi nào động từ thêm -s/-es.",
+   "theory": "**Từ vựng**\ngrandfather (ông) · grandmother (bà) · grandparents (ông bà) · parents (bố mẹ)\nbrother (anh/em trai) · sister (chị/em gái) · uncle (chú, bác, cậu) · aunt (cô, dì)\ncousin (anh chị em họ) · son (con trai) · daughter (con gái) · twins (sinh đôi)\nolder / younger (lớn hơn / nhỏ hơn) · only child (con một)\n\n*I have two younger sisters. They are twins.*\n\n**Thì hiện tại đơn** dùng cho thói quen, việc hằng ngày, sự thật.\n• I / You / We / They + **like**: *I like milk.*\n• He / She / It + **likes**: *She likes milk.*\n• Phủ định: *I don't like milk. She doesn't like milk.*\n• Câu hỏi: *Do you like milk? Does she like milk?*\n\n**Mẹo nhớ:** đã có doesn't hoặc Does thì động từ trở về nguyên mẫu. *She doesn't likes* là SAI.\nThêm **-es** khi động từ tận cùng bằng -o, -s, -x, -ch, -sh: go → goes, watch → watches. Riêng have → has.",
+   "questions": [
+    {
+     "type": "mc",
+     "question": "My father's brother is my ___.",
+     "options": [
+      "aunt",
+      "uncle",
+      "cousin"
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "en-vocab"
+     ],
+     "explain": "Anh/em trai của bố là chú hoặc bác: uncle. Aunt là cô, dì (con gái)."
+    },
+    {
+     "type": "mc",
+     "question": "My aunt's daughter is my ___.",
+     "options": [
+      "sister",
+      "cousin",
+      "mother"
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "en-vocab"
+     ],
+     "explain": "Con của cô/dì là anh chị em họ: cousin."
+    },
+    {
+     "type": "mc",
+     "question": "My mother's mother is my ___.",
+     "options": [
+      "grandmother",
+      "aunt",
+      "daughter"
+     ],
+     "answer": 0,
+     "level": 1,
+     "topics": [
+      "en-vocab"
+     ],
+     "explain": "Mẹ của mẹ là bà: grandmother."
+    },
+    {
+     "type": "mc",
+     "question": "Hà and Tú were born on the same day. They are ___.",
+     "options": [
+      "cousins",
+      "parents",
+      "twins"
+     ],
+     "answer": 2,
+     "level": 2,
+     "topics": [
+      "en-vocab"
+     ],
+     "explain": "Sinh cùng một ngày là sinh đôi: twins. Giống Minh Hà và Minh Tú đó!"
+    },
+    {
+     "type": "mc",
+     "question": "My father and my mother are my ___.",
+     "options": [
+      "grandparents",
+      "parents",
+      "uncles"
+     ],
+     "answer": 1,
+     "level": 2,
+     "topics": [
+      "en-vocab"
+     ],
+     "explain": "Bố và mẹ gọi chung là parents. Grandparents là ông bà."
+    },
+    {
+     "type": "mc",
+     "question": "My sister ___ English.",
+     "options": [
+      "like",
+      "likes"
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "en-tenses"
+     ],
+     "explain": "My sister = she, nên động từ thêm -s: likes."
+    },
+    {
+     "type": "mc",
+     "question": "My parents ___ to work by bus.",
+     "options": [
+      "go",
+      "goes"
+     ],
+     "answer": 0,
+     "level": 1,
+     "topics": [
+      "en-tenses"
+     ],
+     "explain": "My parents là số nhiều (they), động từ giữ nguyên: go."
+    },
+    {
+     "type": "mc",
+     "question": "Minh Châu ___ cartoons on Sunday.",
+     "options": [
+      "watch",
+      "watches"
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "en-tenses"
+     ],
+     "explain": "Minh Châu = she. watch tận cùng -ch nên thêm -es: watches."
+    },
+    {
+     "type": "mc",
+     "question": "My brother ___ play football.",
+     "options": [
+      "don't",
+      "doesn't"
+     ],
+     "answer": 1,
+     "level": 2,
+     "topics": [
+      "en-tenses"
+     ],
+     "explain": "My brother = he, phủ định dùng doesn't."
+    },
+    {
+     "type": "mc",
+     "question": "___ your grandmother live in Hà Nội?",
+     "options": [
+      "Do",
+      "Does"
+     ],
+     "answer": 1,
+     "level": 2,
+     "topics": [
+      "en-tenses"
+     ],
+     "explain": "Your grandmother = she, câu hỏi dùng Does, và live giữ nguyên."
+    },
+    {
+     "type": "fill",
+     "question": "Viết dạng phủ định: Tú ___ (not play) the piano.",
+     "answer": [
+      "doesn't play",
+      "does not play"
+     ],
+     "level": 2,
+     "topics": [
+      "en-tenses"
+     ],
+     "explain": "Tú = she, nên doesn't play. Không viết doesn't plays."
+    },
+    {
+     "type": "fill",
+     "question": "Viết dạng phủ định: We ___ (not have) English on Monday.",
+     "answer": [
+      "don't have",
+      "do not have"
+     ],
+     "level": 2,
+     "topics": [
+      "en-tenses"
+     ],
+     "explain": "We dùng don't: We don't have English on Monday."
+    },
+    {
+     "type": "mc",
+     "question": "My mother's brother's son is my ___.",
+     "options": [
+      "uncle",
+      "brother",
+      "cousin"
+     ],
+     "answer": 2,
+     "level": 3,
+     "topics": [
+      "en-vocab"
+     ],
+     "explain": "Anh/em trai của mẹ là cậu (uncle); con trai của cậu là anh/em họ: cousin."
+    },
+    {
+     "type": "mc",
+     "question": "Which sentence is correct?",
+     "options": [
+      "She don't like milk.",
+      "She doesn't likes milk.",
+      "She doesn't like milk."
+     ],
+     "answer": 2,
+     "level": 3,
+     "topics": [
+      "en-tenses"
+     ],
+     "explain": "She đi với doesn't, và sau doesn't động từ giữ nguyên: like."
+    },
+    {
+     "type": "fill",
+     "question": "Lan ___ (wash) her face every morning.",
+     "answer": [
+      "washes"
+     ],
+     "level": 3,
+     "topics": [
+      "en-tenses"
+     ],
+     "explain": "Lan = she, wash tận cùng -sh nên thêm -es: washes."
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "day": 1,
+   "subject": "math",
+   "title": "Tìm hai số khi biết tổng và hiệu",
+   "minutes": 20,
+   "goal": "Nhớ công thức, vẽ sơ đồ đoạn thẳng và nhận ra dạng toán trong bài có lời văn.",
+   "theory": "Nếu biết **tổng** và **hiệu** của hai số thì:\n• **Số lớn = (Tổng + Hiệu) : 2**\n• **Số bé = (Tổng − Hiệu) : 2**\n\nCách hiểu: bớt phần hơn của số lớn đi thì hai số bằng nhau, nên (Tổng − Hiệu) là hai lần số bé.\n\n**Ví dụ:** Hai bạn có 50 nhãn vở, bạn A nhiều hơn bạn B 10 nhãn vở.\nA = (50 + 10) : 2 = 30; B = 50 − 30 = 20.\nThử lại: 30 + 20 = 50 và 30 − 20 = 10. Đúng!\n\n**Bẫy hay gặp:** đề không nói thẳng \"tổng\" (ví dụ \"chu vi\", \"tất cả\"), hoặc hai số khác đơn vị: phải đổi về cùng đơn vị trước.",
+   "questions": [
+    {
+     "type": "mc",
+     "question": "Công thức tìm số lớn là:",
+     "options": [
+      "(Tổng − Hiệu) : 2",
+      "(Tổng + Hiệu) : 2",
+      "Tổng : 2 + Hiệu"
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "m-classic"
+     ],
+     "explain": "Số lớn = (Tổng + Hiệu) : 2."
+    },
+    {
+     "type": "fill",
+     "question": "Tổng hai số là 80, hiệu là 20. Số lớn là bao nhiêu?",
+     "answer": [
+      "50"
+     ],
+     "level": 1,
+     "topics": [
+      "m-classic"
+     ],
+     "explain": "(80 + 20) : 2 = 50."
+    },
+    {
+     "type": "fill",
+     "question": "Tổng hai số là 125, hiệu là 25. Số bé là bao nhiêu?",
+     "answer": [
+      "50"
+     ],
+     "level": 1,
+     "topics": [
+      "m-classic"
+     ],
+     "explain": "(125 − 25) : 2 = 50."
+    },
+    {
+     "type": "fill",
+     "question": "Tổng số tuổi bố và con là 46. Bố hơn con 30 tuổi. Con bao nhiêu tuổi?",
+     "answer": [
+      "8"
+     ],
+     "level": 1,
+     "topics": [
+      "m-classic"
+     ],
+     "explain": "Tuổi con là số bé: (46 − 30) : 2 = 8 tuổi."
+    },
+    {
+     "type": "fill",
+     "question": "Lớp 4A có 34 bạn, số bạn nam ít hơn số bạn nữ 4 bạn. Lớp có bao nhiêu bạn nam?",
+     "answer": [
+      "15"
+     ],
+     "level": 2,
+     "topics": [
+      "m-classic"
+     ],
+     "explain": "Nữ = (34 + 4) : 2 = 19; nam = 34 − 19 = 15 bạn."
+    },
+    {
+     "type": "fill",
+     "question": "Châu và Hà có tất cả 56 viên kẹo, Châu nhiều hơn Hà 12 viên. Châu có bao nhiêu viên?",
+     "answer": [
+      "34"
+     ],
+     "level": 2,
+     "topics": [
+      "m-classic"
+     ],
+     "explain": "Châu = (56 + 12) : 2 = 34 viên; Hà có 22 viên."
+    },
+    {
+     "type": "fill",
+     "question": "Hai thửa ruộng thu được 1 tấn 2 tạ thóc. Thửa thứ nhất nhiều hơn thửa thứ hai 200 kg. Thửa thứ nhất thu được bao nhiêu ki-lô-gam?",
+     "answer": [
+      "700",
+      "700kg",
+      "700 kg"
+     ],
+     "level": 2,
+     "topics": [
+      "m-classic",
+      "m-units"
+     ],
+     "explain": "Đổi 1 tấn 2 tạ = 1 200 kg. Thửa thứ nhất = (1 200 + 200) : 2 = 700 kg."
+    },
+    {
+     "type": "fill",
+     "question": "Hình chữ nhật có chu vi 60 cm, chiều dài hơn chiều rộng 6 cm. Diện tích hình chữ nhật là bao nhiêu xăng-ti-mét vuông?",
+     "answer": [
+      "216",
+      "216cm2",
+      "216 cm2",
+      "216 cm²"
+     ],
+     "level": 3,
+     "topics": [
+      "m-classic",
+      "m-geometry"
+     ],
+     "explain": "Nửa chu vi = 30 cm. Dài = (30 + 6) : 2 = 18 cm, rộng = 12 cm. Diện tích = 18 × 12 = 216 cm². Bẫy: lấy luôn 60 làm tổng."
+    },
+    {
+     "type": "mc",
+     "question": "Tổng hai số là số lớn nhất có hai chữ số. Hiệu là số lẻ nhỏ nhất có hai chữ số. Số bé là:",
+     "options": [
+      "55",
+      "44",
+      "50",
+      "45"
+     ],
+     "answer": 1,
+     "level": 3,
+     "topics": [
+      "m-classic",
+      "m-natural"
+     ],
+     "explain": "Tổng = 99, hiệu = 11. Số bé = (99 − 11) : 2 = 44. Đáp án 55 là số lớn, một phương án gây nhiễu."
+    },
+    {
+     "type": "fill",
+     "question": "Trung bình cộng của hai số là 45. Số lớn hơn số bé 16. Số lớn là bao nhiêu?",
+     "answer": [
+      "53"
+     ],
+     "level": 3,
+     "topics": [
+      "m-classic"
+     ],
+     "explain": "Tổng = 45 × 2 = 90. Số lớn = (90 + 16) : 2 = 53."
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "day": 3,
+   "subject": "en",
+   "title": "Đọc hiểu và phát âm đuôi -s/-es",
+   "minutes": 15,
+   "goal": "Phát âm đúng đuôi -s/-es và đọc hiểu một đoạn văn khoảng 110 từ.",
+   "passage": "My name is Lan. I am ten years old and I live in Hà Nội with my family. There are five people in my family: my father, my mother, my older brother, my younger sister and me. My father is a doctor. He works at a hospital and he gets up very early. My mother is a teacher. She teaches English at a primary school. My brother, Nam, is fourteen. He loves football and he plays it every afternoon. My sister is only five, so she goes to kindergarten. At weekends, we often visit our grandparents in the countryside. I love my family very much.",
+   "theory": "**Ba cách đọc đuôi -s/-es**\n• /s/ khi từ kết thúc bằng âm /p/, /t/, /k/, /f/: cups, cats, books, laughs\n• /ɪz/ khi kết thúc bằng -s, -x, -ch, -sh, -ce, -ge: buses, boxes, watches, washes, oranges\n• /z/ với các âm còn lại: dogs, pens, plays, brothers\n\n**Mẹo nhớ:** \"Phải Tìm Kẹo Fruit\" (p, t, k, f) thì đọc /s/. Đặt tay lên cổ họng: /s/ không rung, /z/ có rung.\n\n**Bài đọc** (con đọc to một lần, chú ý các từ có -s/-es):\nMy name is Lan. I am ten years old and I live in Hà Nội with my family. There are five people in my family: my father, my mother, my older brother, my younger sister and me. My father is a doctor. He works at a hospital and he gets up very early. My mother is a teacher. She teaches English at a primary school. My brother, Nam, is fourteen. He loves football and he plays it every afternoon. My sister is only five, so she goes to kindergarten. At weekends, we often visit our grandparents in the countryside. I love my family very much.\n\nTừ mới: hospital (bệnh viện), kindergarten (trường mẫu giáo), countryside (nông thôn), weekend (cuối tuần).",
+   "questions": [
+    {
+     "type": "mc",
+     "question": "Chọn từ có phần -s/-es phát âm khác các từ còn lại.",
+     "options": [
+      "books",
+      "cats",
+      "dogs",
+      "maps"
+     ],
+     "answer": 2,
+     "level": 2,
+     "topics": [
+      "en-phonics"
+     ],
+     "explain": "dogs đọc /z/; books, cats, maps đọc /s/ (kết thúc bằng k, t, p)."
+    },
+    {
+     "type": "mc",
+     "question": "Chọn từ có phần -s/-es phát âm khác các từ còn lại.",
+     "options": [
+      "watches",
+      "boxes",
+      "buses",
+      "pens"
+     ],
+     "answer": 3,
+     "level": 2,
+     "topics": [
+      "en-phonics"
+     ],
+     "explain": "pens đọc /z/; ba từ còn lại đọc /ɪz/."
+    },
+    {
+     "type": "mc",
+     "question": "Chọn từ có phần -s/-es phát âm khác các từ còn lại.",
+     "options": [
+      "plays",
+      "cups",
+      "sisters",
+      "songs"
+     ],
+     "answer": 1,
+     "level": 2,
+     "topics": [
+      "en-phonics"
+     ],
+     "explain": "cups đọc /s/ (kết thúc bằng p); còn lại đọc /z/."
+    },
+    {
+     "type": "mc",
+     "question": "Chọn từ có phần -s/-es phát âm khác các từ còn lại.",
+     "options": [
+      "washes",
+      "likes",
+      "stops",
+      "helps"
+     ],
+     "answer": 0,
+     "level": 2,
+     "topics": [
+      "en-phonics"
+     ],
+     "explain": "washes đọc /ɪz/ (kết thúc bằng sh); còn lại đọc /s/."
+    },
+    {
+     "type": "mc",
+     "question": "How many people are there in Lan's family?",
+     "options": [
+      "four",
+      "five",
+      "six"
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "en-reading"
+     ],
+     "passage": true,
+     "explain": "\"There are five people in my family\"."
+    },
+    {
+     "type": "mc",
+     "question": "What does Lan's father do?",
+     "options": [
+      "He is a teacher.",
+      "He is a farmer.",
+      "He is a doctor."
+     ],
+     "answer": 2,
+     "level": 1,
+     "topics": [
+      "en-reading"
+     ],
+     "passage": true,
+     "explain": "\"My father is a doctor.\""
+    },
+    {
+     "type": "mc",
+     "question": "Lan's mother teaches ___.",
+     "options": [
+      "Maths",
+      "English",
+      "Music"
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "en-reading"
+     ],
+     "passage": true,
+     "explain": "\"She teaches English at a primary school.\""
+    },
+    {
+     "type": "tf",
+     "question": "Nam plays football every morning.",
+     "answer": false,
+     "level": 2,
+     "topics": [
+      "en-reading"
+     ],
+     "passage": true,
+     "explain": "Sai. Bài viết \"he plays it every afternoon\" (buổi chiều). Bẫy: đọc lướt dễ bỏ qua thời gian."
+    },
+    {
+     "type": "mc",
+     "question": "Why does Lan's sister go to kindergarten?",
+     "options": [
+      "Because she is only five.",
+      "Because she likes football.",
+      "Because her mother is a teacher."
+     ],
+     "answer": 0,
+     "level": 2,
+     "topics": [
+      "en-reading"
+     ],
+     "passage": true,
+     "explain": "\"My sister is only five, so she goes to kindergarten.\" Từ so cho biết lí do ở phía trước."
+    },
+    {
+     "type": "mc",
+     "question": "Where do Lan's grandparents live?",
+     "options": [
+      "in Hà Nội",
+      "in the countryside",
+      "at a hospital"
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "en-reading"
+     ],
+     "passage": true,
+     "explain": "\"we often visit our grandparents in the countryside\"."
+    },
+    {
+     "type": "mc",
+     "question": "In \"he plays it every afternoon\", the word \"it\" means ___.",
+     "options": [
+      "football",
+      "Nam",
+      "the afternoon"
+     ],
+     "answer": 0,
+     "level": 3,
+     "topics": [
+      "en-reading"
+     ],
+     "passage": true,
+     "explain": "Câu trước nói \"He loves football\", nên it thay cho football."
+    },
+    {
+     "type": "mc",
+     "question": "What is the best title for the passage?",
+     "options": [
+      "Lan's family",
+      "Lan's school",
+      "A day at the hospital"
+     ],
+     "answer": 0,
+     "level": 3,
+     "topics": [
+      "en-reading"
+     ],
+     "passage": true,
+     "explain": "Cả bài nói về các thành viên trong gia đình Lan."
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "day": 5,
+   "subject": "sci",
+   "title": "Tính chất của nước và bài suy luận",
+   "minutes": 15,
+   "goal": "Nêu được tính chất của nước, giải thích hiện tượng đời sống; làm quen bài suy luận và dãy số.",
+   "theory": "Khoa học tự nhiên là 5 câu trong phần \"KHTN & Toán\" của bài PSA. Bài suy luận, dãy số là dạng vận dụng ở phần Toán.\n\n**Tính chất của nước**\n• Trong suốt, không màu, không mùi, không vị.\n• Không có hình dạng nhất định, có hình dạng của vật chứa nó.\n• Chảy từ cao xuống thấp, lan ra khắp mọi phía.\n• Thấm qua vải, giấy, đất; không thấm qua túi ni lông, kính, sành sứ.\n• Hòa tan muối, đường; không hòa tan cát, dầu ăn.\n• Có 3 thể: rắn (nước đá), lỏng, khí (hơi nước).\n\n**Ứng dụng:** mái nhà làm dốc vì nước chảy từ cao xuống thấp; áo mưa làm bằng vật liệu không thấm nước.\n\n**Bài suy luận:** kẻ bảng (hàng là người, cột là lựa chọn), gạch các ô \"không\" theo từng dữ kiện, ô còn lại là đáp án.",
+   "questions": [
+    {
+     "type": "mc",
+     "question": "Nước có hình dạng như thế nào?",
+     "options": [
+      "Hình tròn",
+      "Hình dạng của vật chứa nó",
+      "Hình vuông"
+     ],
+     "answer": 1,
+     "level": 1,
+     "topics": [
+      "sci"
+     ],
+     "explain": "Nước không có hình dạng nhất định, đổ vào cốc thì có hình cái cốc."
+    },
+    {
+     "type": "mc",
+     "question": "Chất nào không tan trong nước?",
+     "options": [
+      "Muối",
+      "Đường",
+      "Cát"
+     ],
+     "answer": 2,
+     "level": 1,
+     "topics": [
+      "sci"
+     ],
+     "explain": "Cát không tan, nên có thể lọc để tách cát khỏi nước."
+    },
+    {
+     "type": "mc",
+     "question": "Nước thấm qua vật nào?",
+     "options": [
+      "Vải bông",
+      "Túi ni lông",
+      "Bát sứ"
+     ],
+     "answer": 0,
+     "level": 1,
+     "topics": [
+      "sci"
+     ],
+     "explain": "Vải bông thấm nước; ni lông và sứ thì không."
+    },
+    {
+     "type": "tf",
+     "question": "Nước sạch có màu trắng.",
+     "answer": false,
+     "level": 2,
+     "topics": [
+      "sci"
+     ],
+     "explain": "Sai. Nước sạch trong suốt và không màu."
+    },
+    {
+     "type": "mc",
+     "question": "Vì sao mái nhà thường được làm dốc?",
+     "options": [
+      "Vì nước hòa tan được đường",
+      "Vì nước chảy từ cao xuống thấp",
+      "Vì nước không có mùi"
+     ],
+     "answer": 1,
+     "level": 2,
+     "topics": [
+      "sci"
+     ],
+     "explain": "Mái dốc giúp nước mưa chảy xuống nhanh, không đọng trên mái."
+    },
+    {
+     "type": "fill",
+     "question": "Nước ở thể rắn được gọi là gì?",
+     "answer": [
+      "nước đá",
+      "đá",
+      "băng"
+     ],
+     "level": 1,
+     "topics": [
+      "sci"
+     ],
+     "explain": "Nước ở thể rắn là nước đá."
+    },
+    {
+     "type": "mc",
+     "question": "An, Bình, Chi mỗi bạn thích một môn khác nhau: Toán, Tiếng Anh, Khoa học. An không thích Toán và không thích Khoa học. An thích môn gì?",
+     "options": [
+      "Toán",
+      "Tiếng Anh",
+      "Khoa học"
+     ],
+     "answer": 1,
+     "level": 2,
+     "topics": [
+      "m-logic"
+     ],
+     "explain": "Loại Toán và Khoa học thì An thích Tiếng Anh."
+    },
+    {
+     "type": "mc",
+     "question": "(Tiếp câu trên) Bình không thích Toán. Vậy Chi thích môn gì?",
+     "options": [
+      "Toán",
+      "Tiếng Anh",
+      "Khoa học"
+     ],
+     "answer": 0,
+     "level": 3,
+     "topics": [
+      "m-logic"
+     ],
+     "explain": "An thích Tiếng Anh. Bình không thích Toán nên Bình thích Khoa học. Chi còn lại Toán."
+    },
+    {
+     "type": "fill",
+     "question": "Tìm số tiếp theo: 2, 5, 8, 11, ...",
+     "answer": [
+      "14"
+     ],
+     "level": 1,
+     "topics": [
+      "m-logic",
+      "m-natural"
+     ],
+     "explain": "Mỗi số cộng thêm 3: 11 + 3 = 14."
+    },
+    {
+     "type": "fill",
+     "question": "Tìm số tiếp theo: 1, 2, 4, 7, 11, ...",
+     "answer": [
+      "16"
+     ],
+     "level": 2,
+     "topics": [
+      "m-logic",
+      "m-natural"
+     ],
+     "explain": "Lần lượt cộng 1, 2, 3, 4, rồi 5: 11 + 5 = 16."
+    },
+    {
+     "type": "fill",
+     "question": "Tìm số tiếp theo: 3, 6, 12, 24, ...",
+     "answer": [
+      "48"
+     ],
+     "level": 3,
+     "topics": [
+      "m-logic",
+      "m-natural"
+     ],
+     "explain": "Mỗi số gấp đôi số trước: 24 × 2 = 48."
+    },
+    {
+     "type": "mc",
+     "question": "Người ta làm áo mưa bằng ni lông vì:",
+     "options": [
+      "Ni lông không thấm nước",
+      "Ni lông hòa tan trong nước",
+      "Ni lông có màu đẹp"
+     ],
+     "answer": 0,
+     "level": 3,
+     "topics": [
+      "sci"
+     ],
+     "explain": "Áo mưa cần vật liệu không thấm nước để giữ người khô."
+    }
+   ]
+  }
+ ]
+}
