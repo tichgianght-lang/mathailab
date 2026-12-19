@@ -8,6 +8,7 @@ import { listAssessments, listSessions, weekStart } from '../lib/data';
 import type { AssessmentPart, SessionLog, Student } from '../lib/model';
 import { TESTS } from '../lib/placement';
 import { useStudent } from '../lib/useStudent';
+import { MyDaily } from './MyDaily';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 
@@ -96,6 +97,8 @@ function Hub({ s }: { s: Student }) {
           </div>
         </div>
       </section>
+
+      <MyDaily s={s} />
 
       <div className="grid g2 section">
         <div className="card">

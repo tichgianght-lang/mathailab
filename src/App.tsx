@@ -2,6 +2,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth';
 import Home from './pages/Home';
 import { ParentHome, ParentStudent } from './pages/Parent';
+import { ControlCenterPage } from './pages/ControlCenter';
 import PlacementRun from './pages/PlacementRun';
 import { ChallengePage, MathPage, StudentHub, TechPage, UmsPage } from './pages/StudentArea';
 import StudentLogin from './pages/StudentLogin';
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="/s/test/:partId" element={<StudentOnly><PlacementRun /></StudentOnly>} />
           <Route path="/parent" element={<ParentHome />} />
           <Route path="/parent/s/:sid" element={<ParentStudent />} />
+          <Route path="/parent/center" element={<ControlCenterPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </HashRouter>

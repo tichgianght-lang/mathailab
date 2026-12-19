@@ -68,3 +68,13 @@ npm run dev:emu              # http://127.0.0.1:5173/mathailab/
   rồi tạo lại trong Parent Dashboard (hồ sơ học tập vẫn còn, cần cập nhật `authUid` – sẽ có nút trong bản sau).
 - **Sao lưu:** Parent Dashboard › “Tải file sao lưu” (JSON).
 - **Thêm tuần UMS mới:** thêm file JSON cùng định dạng app lớp 4 cũ vào `src/content/ums/` và khai báo trong `index.ts`.
+
+## Parent Control Center (đợt 1)
+
+- Địa chỉ: `#/parent/center` (nút “Mở Parent Control Center” trên Parent Dashboard).
+- Dữ liệu: `families/{gd}/subjects|assignments|audit` (chỉ bố mẹ), `students/{sid}/tasks/{id}` (bản riêng của từng con) và `tasks/{id}/history/r{rev}` (chỉ ghi thêm).
+- Mỗi lần ghi nhiệm vụ phải tăng `rev` và ghi `history/r{rev}` trong cùng batch; Security Rules kiểm tra bằng `existsAfter`.
+- Con chỉ đổi `status` (assigned → in_progress → submitted/review), `studentNote`, `startedAt`, `submittedAt`. Overdue tính lúc hiển thị.
+- Giờ dùng giờ Việt Nam (UTC+7): `assignDate` dạng YYYY-MM-DD, `deadline` là mốc ms.
+- Kiểm thử: `npm run test:rules` (32 bài), kịch bản trình duyệt 10 mục chạy trên emulator.
+- Đăng nhập email cho tài khoản kiểm thử: thêm `?test=1` vào địa chỉ (ví dụ `/mathailab/?test=1#/parent`).
