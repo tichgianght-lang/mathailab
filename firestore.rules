@@ -93,9 +93,9 @@ service cloud.firestore {
       // Bài làm, buổi học, kết quả UMS, dự án: con ghi của mình, phụ huynh toàn quyền
       match /{sub}/{docId} {
         allow read: if isSelf() || isMyParent();
-        allow create, update: if (isMyParent() && !(sub in ['tasks', 'files']))
+        allow create, update: if (isMyParent() && !(sub in ['tasks', 'files', 'exams', 'calnotes']))
           || (isSelf() && sub in ['assessments', 'sessions', 'ums', 'progress', 'projects'] && request.resource.size() < 200);
-        allow delete: if isMyParent() && !(sub in ['tasks', 'files']);
+        allow delete: if isMyParent() && !(sub in ['tasks', 'files', 'exams', 'calnotes']);
       }
 
       // Nhiệm vụ: bố mẹ giao và sửa nội dung; con chỉ đổi trạng thái theo bước và ghi chú của mình. Không ai xóa.
@@ -122,6 +122,24 @@ service cloud.firestore {
                 && request.resource.data.action in ['start', 'submit', 'note']));
           allow update, delete: if false;
         }
+      }
+
+      // Lịch thi và ghi chú theo ngày: chỉ bố mẹ ghi; con chỉ xem của mình. Không xóa (dùng cancelled).
+      match /exams/{id} {
+        allow create, update: if isMyParent() && request.resource.data.sid == sid
+          && request.resource.data.familyId == stu().familyId
+          && request.resource.data.at is int
+          && request.resource.data.note is string && request.resource.data.note.size() <= 2000
+          && request.resource.data.cancelled is bool;
+        allow delete: if false;
+      }
+      match /calnotes/{id} {
+        allow create, update: if isMyParent() && request.resource.data.sid == sid
+          && request.resource.data.familyId == stu().familyId
+          && request.resource.data.date is string && request.resource.data.date.size() == 10
+          && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 500
+          && request.resource.data.cancelled is bool;
+        allow delete: if false;
       }
 
       // File đính kèm của từng con (đợt 2)

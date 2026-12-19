@@ -25,6 +25,8 @@ import {
 import { db, USE_EMULATOR } from '../lib/firebase';
 import { SEED_PROFILES, reasonLabel, type AssessmentPart, type SessionLog, type Student } from '../lib/model';
 import { TESTS, findQuestion, suggestLevels } from '../lib/placement';
+import { kindLabel, type Exam } from '../lib/calendar';
+import { fmtVn } from '../lib/tasks';
 
 /** Ô đăng nhập email cho tài khoản kiểm thử: chỉ hiện khi địa chỉ có ?test=1 */
 const TEST_LOGIN = typeof location !== 'undefined' && new URLSearchParams(location.search).has('test');
@@ -109,6 +111,7 @@ function Dashboard({ fid }: { fid: string }) {
   const [students, setStudents] = useState<Student[] | null>(null);
   const [sessions, setSessions] = useState<Record<string, SessionLog[]>>({});
   const [assess, setAssess] = useState<Record<string, AssessmentPart[]>>({});
+  const [nextExam, setNextExam] = useState<Record<string, Exam | undefined>>({});
   const [msg, setMsg] = useState('');
   const load = useCallback(async () => {
     const list = await listStudents(fid);
@@ -121,6 +124,15 @@ function Dashboard({ fid }: { fid: string }) {
     }
     setSessions(ss);
     setAssess(aa);
+    const ex: Record<string, Exam | undefined> = {};
+    for (const s of list) {
+      const snap = await getDocs(collection(db, 'students', s.id, 'exams')).catch(() => null);
+      ex[s.id] = snap?.docs
+        .map((d) => ({ ...(d.data() as Exam), id: d.id }))
+        .filter((e) => !e.cancelled && e.at > Date.now())
+        .sort((a, b) => a.at - b.at)[0];
+    }
+    setNextExam(ex);
   }, [fid]);
   useEffect(() => {
     load().catch((e) => setMsg('Lỗi tải dữ liệu: ' + (e.code || e)));
@@ -175,6 +187,11 @@ function Dashboard({ fid }: { fid: string }) {
                 <div className="small">
                   Bài khám phá xuất phát: <b>{done.size}</b>/{test.parts.length} phần
                 </div>
+                {nextExam[s.id] && (
+                  <div className="small">
+                    📝 Sắp thi: <b>{kindLabel(nextExam[s.id]!.kind)} {nextExam[s.id]!.subjectName}</b> · {fmtVn(nextExam[s.id]!.at)}
+                  </div>
+                )}
                 <div className="tiny">
                   {s.lastActiveAt ? 'Học gần nhất: ' + new Date(s.lastActiveAt).toLocaleString('vi-VN') : 'Chưa có buổi học nào'}
                 </div>
