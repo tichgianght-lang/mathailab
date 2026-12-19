@@ -26,6 +26,9 @@ import { db, USE_EMULATOR } from '../lib/firebase';
 import { SEED_PROFILES, reasonLabel, type AssessmentPart, type SessionLog, type Student } from '../lib/model';
 import { TESTS, findQuestion, suggestLevels } from '../lib/placement';
 
+/** Ô đăng nhập email cho tài khoản kiểm thử: chỉ hiện khi địa chỉ có ?test=1 */
+const TEST_LOGIN = typeof location !== 'undefined' && new URLSearchParams(location.search).has('test');
+
 function ParentLogin() {
   const [err, setErr] = useState('');
   const [em, setEm] = useState('');
@@ -37,7 +40,7 @@ function ParentLogin() {
       <button className="btn" style={{ width: '100%' }} onClick={() => parentGoogleLogin().catch((e) => setErr(e.code || String(e)))}>
         Đăng nhập bằng Google
       </button>
-      {USE_EMULATOR && (
+      {(USE_EMULATOR || TEST_LOGIN) && (
         <form
           className="stack"
           style={{ marginTop: 16 }}
@@ -46,7 +49,7 @@ function ParentLogin() {
             emailLogin(em, pw).catch((x) => setErr(x.code));
           }}
         >
-          <div className="tiny">Chỉ có ở bản thử nghiệm trên máy (emulator)</div>
+          <div className="tiny">Đăng nhập bằng email, chỉ dùng cho kiểm thử</div>
           <input type="email" placeholder="email" value={em} onChange={(e) => setEm(e.target.value)} />
           <input type="password" placeholder="mật khẩu" value={pw} onChange={(e) => setPw(e.target.value)} />
           <button className="btn ghost">Đăng nhập thử</button>
@@ -140,6 +143,9 @@ function Dashboard({ fid }: { fid: string }) {
       <section className="hero">
         <h1>Parent Dashboard</h1>
         <p className="muted">Mỗi con được nhìn theo tiến bộ của chính mình. Trang này không xếp hạng các con với nhau.</p>
+        <Link className="btn" to="/parent/center" style={{ marginTop: 8 }}>
+          Mở Parent Control Center: giao và theo dõi nhiệm vụ
+        </Link>
       </section>
       {msg && <p className="err">{msg}</p>}
 

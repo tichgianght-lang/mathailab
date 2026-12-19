@@ -17,6 +17,58 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid in resource.data.parents
         && request.resource.data.parents.size() >= 1 && request.resource.data.parents.size() <= 4;
       allow delete: if false;
+
+      // Parent Control Center: môn học, lần giao (kể cả bản nháp), mẫu, hộp thư, nhật ký. Chỉ bố mẹ; con không đọc được.
+      match /subjects/{id} {
+        allow read: if isParent(fid);
+        allow create, update: if isParent(fid) && validSubject(request.resource.data);
+        allow delete: if false;
+      }
+      match /assignments/{id} {
+        allow read: if isParent(fid);
+        allow create, update: if isParent(fid) && request.resource.data.familyId == fid
+          && request.resource.data.status in ['draft', 'assigned', 'discarded'];
+        allow delete: if false;
+      }
+      match /templates/{id} {
+        allow read, create, update: if isParent(fid);
+        allow delete: if isParent(fid);
+      }
+      match /inbox/{id} {
+        allow read, create, update: if isParent(fid);
+        allow delete: if false;
+      }
+      match /audit/{id} {
+        allow read, create: if isParent(fid);
+        allow update, delete: if false;
+      }
+    }
+
+    function validSubject(d) {
+      return d.name is string && d.name.size() >= 1 && d.name.size() <= 60
+        && d.category in ['chinh-khoa', 'ngoai-khoa', 'minglab']
+        && d.color is string && d.active is bool && d.students is list;
+    }
+
+    // ----- Nhiệm vụ -----
+    function taskStatuses() { return ['assigned', 'in_progress', 'submitted', 'review', 'completed', 'cancelled']; }
+    function validTask(d, sid) {
+      return d.sid == sid && d.status in taskStatuses()
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 200
+        && d.content is string && d.content.size() <= 10000
+        && d.studentNote is string && d.studentNote.size() <= 1000
+        && d.deadline is int && d.rev is int;
+    }
+    // Mỗi lần ghi nhiệm vụ phải kèm một dòng lịch sử mang đúng số phiên bản mới (history/r{rev})
+    function historyWritten(sid, tid) {
+      return existsAfter(/databases/$(database)/documents/students/$(sid)/tasks/$(tid)/history/$('r' + string(request.resource.data.rev)));
+    }
+    // Các bước con được tự chuyển
+    function studentStep(before, after) {
+      return (before.status == after.status && before.status in ['assigned', 'in_progress'])
+        || (before.status == 'assigned' && after.status == 'in_progress')
+        || (before.status in ['assigned', 'in_progress']
+            && after.status == (before.needsReview ? 'review' : 'submitted'));
     }
 
     match /students/{sid} {
@@ -41,9 +93,42 @@ service cloud.firestore {
       // Bài làm, buổi học, kết quả UMS, dự án: con ghi của mình, phụ huynh toàn quyền
       match /{sub}/{docId} {
         allow read: if isSelf() || isMyParent();
-        allow create, update: if isMyParent()
+        allow create, update: if (isMyParent() && !(sub in ['tasks', 'files']))
           || (isSelf() && sub in ['assessments', 'sessions', 'ums', 'progress', 'projects'] && request.resource.size() < 200);
-        allow delete: if isMyParent();
+        allow delete: if isMyParent() && !(sub in ['tasks', 'files']);
+      }
+
+      // Nhiệm vụ: bố mẹ giao và sửa nội dung; con chỉ đổi trạng thái theo bước và ghi chú của mình. Không ai xóa.
+      match /tasks/{tid} {
+        allow create: if isMyParent() && validTask(request.resource.data, sid)
+          && request.resource.data.familyId == stu().familyId
+          && request.resource.data.status == 'assigned' && request.resource.data.rev == 1
+          && historyWritten(sid, tid);
+        allow update: if validTask(request.resource.data, sid)
+          && request.resource.data.rev == resource.data.rev + 1 && historyWritten(sid, tid)
+          && (
+            (isMyParent() && request.resource.data.familyId == resource.data.familyId)
+            || (isSelf()
+              && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['status', 'studentNote', 'startedAt', 'submittedAt', 'updatedAt', 'updatedBy', 'rev'])
+              && studentStep(resource.data, request.resource.data))
+          );
+        allow delete: if false;
+
+        match /history/{hid} {
+          allow read: if isSelf() || isMyParent();
+          allow create: if hid == 'r' + string(getAfter(/databases/$(database)/documents/students/$(sid)/tasks/$(tid)).data.rev)
+            && (isMyParent() || (isSelf() && request.resource.data.by == 'student'
+                && request.resource.data.action in ['start', 'submit', 'note']));
+          allow update, delete: if false;
+        }
+      }
+
+      // File đính kèm của từng con (đợt 2)
+      match /files/{fileId} {
+        allow read: if isSelf() || isMyParent();
+        allow create, update: if isMyParent() && request.resource.size() < 20;
+        allow delete: if false;
       }
     }
   }

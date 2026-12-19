@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-minhailab \"vitest run tests/rules.test.ts\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-minhailab \"vitest run --no-file-parallelism tests/rules.test.ts tests/tasks.rules.test.ts\"",
     "dev:emu": "VITE_EMULATOR=1 vite"
   },
   "dependencies": {
