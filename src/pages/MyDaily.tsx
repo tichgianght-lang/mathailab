@@ -5,18 +5,42 @@ import type { Student } from '../lib/model';
 import { fmtDate, fmtVn, groupTasks, prioLabel, studentStep, watchTasks, type Task } from '../lib/tasks';
 import { StatusBadge } from './ControlCenter';
 
-/** MY DAILY LEARNING: nhiệm vụ bố mẹ giao cho con (chỉ của chính con), cập nhật trực tiếp */
-export function MyDaily({ s }: { s: Student }) {
+export interface KidData {
+  tasks: Task[] | null;
+  exams: Exam[];
+  notes: CalNote[];
+  err: string;
+}
+
+/** Nhiệm vụ, lịch thi, ghi chú của chính con (cập nhật trực tiếp) */
+export function useKidData(sid: string): KidData {
   const [tasks, setTasks] = useState<Task[] | null>(null);
-  const [err, setErr] = useState('');
-  const [showDone, setShowDone] = useState(false);
   const [exams, setExams] = useState<Exam[]>([]);
   const [notes, setNotes] = useState<CalNote[]>([]);
+  const [err, setErr] = useState('');
   useEffect(() => {
     const onE = (e: Error) => setErr((e as { code?: string }).code || e.message);
-    const u = [watchTasks(s.id, setTasks, onE), watchExams(s.id, setExams, onE), watchNotes(s.id, setNotes, onE)];
+    const u = [watchTasks(sid, setTasks, onE), watchExams(sid, setExams, onE), watchNotes(sid, setNotes, onE)];
     return () => u.forEach((f) => f());
-  }, [s.id]);
+  }, [sid]);
+  return { tasks, exams, notes, err };
+}
+
+/** Lịch tháng của con: việc nhiều ngày chỉ hiện ở ngày hạn nộp; bấm ngày để xem chi tiết */
+export function KidCalendar({ data }: { data: KidData }) {
+  if (!data.tasks) return null;
+  return (
+    <section data-testid="kid-calendar">
+      <h2>Lịch của con</h2>
+      <MonthCalendar compact items={calendarItems(data.tasks, data.exams, data.notes, (ms) => fmtVn(ms).slice(0, 5))} />
+    </section>
+  );
+}
+
+/** MY DAILY LEARNING: nhiệm vụ bố mẹ giao cho con (chỉ của chính con), cập nhật trực tiếp */
+export function MyDaily({ data }: { s: Student; data: KidData }) {
+  const { tasks, exams, err } = data;
+  const [showDone, setShowDone] = useState(false);
   if (err) return <p className="err">Chưa tải được nhiệm vụ ({err}).</p>;
   if (!tasks) return null;
   const soon = exams.filter((e) => !e.cancelled && e.at > Date.now() && daysUntil(e.at) <= (e.remindDays ?? 3));
@@ -24,7 +48,7 @@ export function MyDaily({ s }: { s: Student }) {
   const finished = [...g.waiting, ...g.submitted, ...g.done].sort((a, b) => (b.submittedAt ?? b.updatedAt) - (a.submittedAt ?? a.updatedAt));
   const nothing = g.today.length + g.overdue.length + g.upcoming.length === 0;
   return (
-    <section className="section" data-testid="my-daily">
+    <section data-testid="my-daily">
       <h2>MY DAILY LEARNING</h2>
       {soon.length > 0 && (
         <div style={{ marginTop: 6 }} data-testid="exam-soon">
@@ -59,10 +83,6 @@ export function MyDaily({ s }: { s: Student }) {
           {showDone && <Group title="Đã nộp" list={finished} />}
         </div>
       )}
-      <div style={{ marginTop: 20 }}>
-        <h3>Lịch tháng của con</h3>
-        <MonthCalendar items={calendarItems(tasks, exams, notes, (ms) => fmtVn(ms).slice(0, 5))} />
-      </div>
     </section>
   );
 }

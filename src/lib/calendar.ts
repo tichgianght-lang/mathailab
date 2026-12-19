@@ -109,16 +109,24 @@ export interface CalItem {
   color: string;
   done: boolean;
   sid: string;
+  /** Nội dung chi tiết hiện khi bấm vào mục */
+  detail: string[];
+  links?: string[];
 }
 
 export function calendarItems(tasks: Task[], exams: Exam[], notes: CalNote[], timeOf: (ms: number) => string): CalItem[] {
   const out: CalItem[] = [];
+  // Việc kéo dài nhiều ngày chỉ hiện ở ngày hạn nộp
   for (const t of tasks) {
     if (t.status === 'cancelled') continue;
     const done = t.status === 'completed' || t.status === 'submitted' || t.status === 'review';
-    out.push({ key: 'd' + t.id, date: vnDateOf(t.deadline), type: 'deadline', title: t.title, sub: `${timeOf(t.deadline)} · ${t.subjectName}`, color: t.subjectColor, done, sid: t.sid });
-    if (t.assignDate !== vnDateOf(t.deadline))
-      out.push({ key: 'a' + t.id, date: t.assignDate, type: 'assign', title: t.title, sub: t.subjectName, color: t.subjectColor, done, sid: t.sid });
+    const detail = [
+      t.parentMessage && 'Lời nhắn: ' + t.parentMessage,
+      t.content,
+      t.estMinutes ? `Khoảng ${t.estMinutes} phút · giao ngày ${t.assignDate.split('-').reverse().join('/')}` : '',
+      t.parentFeedback && 'Bố mẹ nhận xét: ' + t.parentFeedback,
+    ].filter(Boolean) as string[];
+    out.push({ key: 'd' + t.id, date: vnDateOf(t.deadline), type: 'deadline', title: t.title, sub: `${timeOf(t.deadline)} · ${t.subjectName}`, color: t.subjectColor, done, sid: t.sid, detail, links: t.links });
   }
   for (const e of exams) {
     if (e.cancelled) continue;
@@ -131,11 +139,12 @@ export function calendarItems(tasks: Task[], exams: Exam[], notes: CalNote[], ti
       color: e.subjectColor,
       done: e.at < Date.now(),
       sid: e.sid,
+      detail: [e.note, e.score && `Điểm: ${e.score}${e.scoreNote ? ' · ' + e.scoreNote : ''}`].filter(Boolean) as string[],
     });
   }
   for (const n of notes) {
     if (n.cancelled) continue;
-    out.push({ key: 'n' + n.id, date: n.date, type: 'note', title: n.text, sub: 'của bố mẹ', color: '#c79a2b', done: false, sid: n.sid });
+    out.push({ key: 'n' + n.id, date: n.date, type: 'note', title: n.text, sub: 'của bố mẹ', color: '#c79a2b', done: false, sid: n.sid, detail: [] });
   }
   return out;
 }
