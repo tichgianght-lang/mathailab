@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Avatar, TopBar } from '../components/Brand';
 import { emailLogin, logout } from '../lib/auth';
-import { getDeviceProfiles } from '../lib/data';
+import { getDeviceProfiles, rememberPassword } from '../lib/data';
 import { SEED_PROFILES } from '../lib/model';
 import { CURRENT_KEY } from '../lib/useStudent';
 
@@ -15,24 +15,40 @@ export default function StudentLogin() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
-  if (!seed) return null;
-
-  const go = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const login = async (password: string) => {
     if (!dev) return;
     setBusy(true);
     setErr('');
     try {
       await logout();
-      await emailLogin(dev.loginEmail, pw);
+      await emailLogin(dev.loginEmail, password);
       localStorage.setItem(CURRENT_KEY, dev.id);
+      // Đã bật "vào không cần mật khẩu" thì giữ; nếu mật khẩu nhớ bị đổi thì cập nhật
+      if (dev.pw && dev.pw !== password) rememberPassword(dev.slug, password);
       nav('/s');
     } catch (e) {
       const code = (e as { code?: string }).code || '';
+      if (dev.pw && password === dev.pw) rememberPassword(dev.slug, undefined);
       setErr(code.includes('invalid-credential') || code.includes('wrong-password') ? 'Mật khẩu chưa đúng, con thử lại nhé.' : code.includes('network') ? 'Chưa kết nối được mạng.' : 'Chưa đăng nhập được (' + code + ').');
     } finally {
       setBusy(false);
     }
+  };
+
+  // Máy đã nhớ mật khẩu: vào luôn
+  const tried = useRef(false);
+  useEffect(() => {
+    if (dev?.pw && !tried.current) {
+      tried.current = true;
+      void login(dev.pw);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!seed) return null;
+  const go = (e: React.FormEvent) => {
+    e.preventDefault();
+    void login(pw);
   };
 
   return (
@@ -49,6 +65,8 @@ export default function StudentLogin() {
           </div>
           {!dev ? (
             <div className="note">Máy này chưa được bố mẹ thiết lập. Bố mẹ vào PARENT DASHBOARD, tạo tài khoản cho con rồi bấm “Thiết lập máy này”.</div>
+          ) : busy && dev.pw ? (
+            <p className="muted">Đang vào phòng thí nghiệm…</p>
           ) : (
             <form onSubmit={go} className="stack">
               <div>
