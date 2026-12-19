@@ -129,7 +129,7 @@ function Dashboard({ fid }: { fid: string }) {
     const data = await exportFamily(fid);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
-    a.download = `minhailab-sao-luu-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `mathailab-sao-luu-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
   };
 

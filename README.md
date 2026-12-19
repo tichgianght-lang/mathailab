@@ -5,7 +5,7 @@
 Phòng thí nghiệm tri thức cho ba chị em Minh Châu (lớp 4), Minh Tú và Minh Hà (lớp 2):
 Toán nâng cao, lập trình, trí tuệ nhân tạo, và ôn thi lớp 6 UMS cho Minh Châu.
 
-- Địa chỉ dự kiến: https://tichgianght-lang.github.io/minhailab/
+- Địa chỉ dự kiến: https://tichgianght-lang.github.io/mathailab/
 - Firebase (bản thử): project `ming-lab-dev`. Production (`ming-lab-prod`) chỉ tạo khi phụ huynh đồng ý.
 - Thiết kế đầy đủ: báo cáo giai đoạn 1 (Claude Doc của phụ huynh).
 
@@ -32,7 +32,7 @@ students/{familyId}_{slug}          hồ sơ: tên gọi, lớp, hồ sơ năng 
 ```
 
 Không lưu ngày sinh, trường, ảnh, email thật của các con. Tài khoản của con có dạng
-`<tên>.<mã>@students.minhailab.example` (không phải email thật, chỉ để đăng nhập).
+`<tên>.<mã>@students.minhailab.example` (không phải email thật, chỉ để đăng nhập). Tên miền nội bộ này và các khóa lưu trên máy (`minhailab-...`) giữ nguyên từ bản đầu để tài khoản đã tạo vẫn dùng được.
 
 ## Bảo mật
 
@@ -50,7 +50,7 @@ npm run test                 # test đáp án và chấm bài
 npm run test:rules           # test quy tắc bảo mật (cần Java 21, firebase-tools 14)
 # Chạy thử với emulator:
 npx firebase emulators:start --only auth,firestore --project demo-minhailab
-npm run dev:emu              # http://127.0.0.1:5173/minhailab/
+npm run dev:emu              # http://127.0.0.1:5173/mathailab/
 ```
 
 ## Triển khai
