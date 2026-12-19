@@ -135,11 +135,11 @@ export function calendarItems(tasks: Task[], exams: Exam[], notes: CalNote[], ti
       date: vnDateOf(e.at),
       type: 'exam',
       title: `${kindLabel(e.kind)}: ${e.subjectName}`,
-      sub: `${timeOf(e.at)}${e.note ? ' · ' + e.note : ''}${e.score ? ' · Điểm: ' + e.score : ''}`,
+      sub: `${timeOf(e.at)}${e.score ? ' · Kết quả: ' + e.score : ''}`,
       color: e.subjectColor,
-      done: e.at < Date.now(),
+      done: false,
       sid: e.sid,
-      detail: [e.note, e.score && `Điểm: ${e.score}${e.scoreNote ? ' · ' + e.scoreNote : ''}`].filter(Boolean) as string[],
+      detail: [e.note, e.score && `Kết quả: ${e.score}`, e.scoreNote && `Bố mẹ ghi: ${e.scoreNote}`].filter(Boolean) as string[],
     });
   }
   for (const n of notes) {

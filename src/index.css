@@ -170,6 +170,7 @@ body:has(.kid-cols) .top { max-width: 1560px; }
 .cal-item-btn { border: 0; background: none; padding: 0; text-align: left; width: 100%; cursor: pointer; font: inherit; color: inherit; }
 .cal-more { margin: 6px 0 2px 16px; padding: 8px 10px; background: #f8f9fd; border-radius: 10px; }
 .cal-more > * + * { margin-top: 4px; }
+.cal-more .result { font-weight: 700; color: #1f6f4a; }
 
 @media (max-width: 700px) {
   .cal-day { min-height: 52px; padding: 4px; }

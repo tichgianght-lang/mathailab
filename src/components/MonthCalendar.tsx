@@ -86,13 +86,13 @@ export function MonthCalendar({ items, nameOf, onDay, compact }: { items: CalIte
                   <div className="tiny">
                     {TYPE_SHORT[it.type]} · {it.sub}
                     {nameOf ? ' · ' + nameOf(it.sid) : ''}
-                    {it.detail.length > 0 || (it.links ?? []).length > 0 ? (open === it.key ? ' · thu gọn' : ' · bấm để xem chi tiết') : ''}
+                    {it.type !== 'exam' && (it.detail.length > 0 || (it.links ?? []).length > 0) ? (open === it.key ? ' · thu gọn' : ' · bấm để xem chi tiết') : ''}
                   </div>
                 </button>
-                {open === it.key && (
+                {(open === it.key || (it.type === 'exam' && it.detail.length > 0)) && (
                   <div className="cal-more small" data-testid="cal-more">
                     {it.detail.map((l, i) => (
-                      <div key={i} className="pre">
+                      <div key={i} className={'pre' + (/^(Kết quả|Bố mẹ ghi)/.test(l) ? ' result' : '')}>
                         {l}
                       </div>
                     ))}
