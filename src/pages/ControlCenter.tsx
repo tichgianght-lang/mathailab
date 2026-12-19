@@ -1165,7 +1165,9 @@ function ExamsTab({ fid, students, subjects, exams, nameOf, say }: { fid: string
   const now = Date.now();
   const live = exams.filter((e) => !e.cancelled);
   const upcoming = live.filter((e) => e.at >= now - 3 * 3600_000).sort((a, b) => a.at - b.at);
-  const past = live.filter((e) => e.at < now - 3 * 3600_000).sort((a, b) => b.at - a.at);
+  const pastAll = live.filter((e) => e.at < now - 3 * 3600_000).sort((a, b) => b.at - a.at);
+  const waitingResult = pastAll.filter((e) => !e.score && !e.scoreNote);
+  const past = pastAll.filter((e) => e.score || e.scoreNote);
   const save = async () => {
     if (!chosen.length || !subj) return setErr('Cần chọn con và môn');
     setBusy(true);
@@ -1190,16 +1192,16 @@ function ExamsTab({ fid, students, subjects, exams, nameOf, say }: { fid: string
             {e.at > now ? ` · còn ${daysUntil(e.at)} ngày` : ''}
             {e.note ? ' · ' + e.note : ''}
           </div>
-          {e.score && (
-            <div className="small">
-              Điểm: <b>{e.score}</b>
+          {(e.score || e.scoreNote) && (
+            <div className="small" style={{ color: '#1f6f4a' }}>
+              Kết quả: <b>{e.score || '—'}</b>
               {e.scoreNote ? ' · ' + e.scoreNote : ''}
             </div>
           )}
         </div>
         <div className="row">
           <button className="btn soft sm" onClick={() => (setScoring(e.sid + e.id), setScore(e.score ?? ''), setScoreNote(e.scoreNote ?? ''))}>
-            {e.score ? 'Sửa điểm' : 'Nhập điểm'}
+            {e.score || e.scoreNote ? 'Sửa kết quả' : 'Nhập kết quả'}
           </button>
           <button className="btn ghost sm" onClick={() => updateExam(e, { cancelled: true }).then(() => say('Đã hủy lịch thi.')).catch((x) => setErr(errText(x)))}>
             Hủy
@@ -1208,17 +1210,17 @@ function ExamsTab({ fid, students, subjects, exams, nameOf, say }: { fid: string
       </div>
       {scoring === e.sid + e.id && (
         <div className="row">
-          <input type="text" aria-label="Điểm" placeholder="Điểm (ví dụ 9, 9,5 hoặc A)" value={score} onChange={(x) => setScore(x.target.value)} style={{ maxWidth: 200 }} />
-          <input type="text" aria-label="Nhận xét" placeholder="Nhận xét (không bắt buộc)" value={scoreNote} onChange={(x) => setScoreNote(x.target.value)} style={{ maxWidth: 360 }} />
+          <input type="text" aria-label="Điểm" placeholder="Điểm / giải (ví dụ 9,5 hoặc Giải Nhì)" value={score} onChange={(x) => setScore(x.target.value)} style={{ maxWidth: 260 }} />
+          <input type="text" aria-label="Ghi chú kết quả" placeholder="Ghi chú kết quả (ví dụ: Được thi tiếp vòng 8)" value={scoreNote} onChange={(x) => setScoreNote(x.target.value)} style={{ maxWidth: 420 }} />
           <button
             className="btn sm"
             onClick={() =>
               updateExam(e, { score: score.trim(), scoreNote: scoreNote.trim() })
-                .then(() => (setScoring(null), say('Đã lưu điểm.')))
+                .then(() => (setScoring(null), say('Đã lưu kết quả. Con sẽ thấy trên lịch của con.')))
                 .catch((x) => setErr(errText(x)))
             }
           >
-            Lưu điểm
+            Lưu kết quả
           </button>
         </div>
       )}
@@ -1281,12 +1283,18 @@ function ExamsTab({ fid, students, subjects, exams, nameOf, say }: { fid: string
           <span className="tiny">Con sẽ thấy lịch này trên lịch tháng và được nhắc trước 3 ngày.</span>
         </div>
       </div>
+      {waitingResult.length > 0 && (
+        <>
+          <h3>Đã thi, chờ nhập kết quả</h3>
+          {waitingResult.map(row)}
+        </>
+      )}
       <h3>Sắp tới</h3>
       {upcoming.length === 0 ? <p className="muted small">Chưa có lịch thi sắp tới.</p> : upcoming.map(row)}
       {past.length > 0 && (
         <>
           <button className="btn ghost sm" style={{ alignSelf: 'start' }} onClick={() => setShowPast(!showPast)}>
-            {showPast ? 'Ẩn' : 'Xem'} các kỳ thi đã qua ({past.length})
+            {showPast ? 'Ẩn' : 'Xem'} các kỳ thi đã có kết quả ({past.length})
           </button>
           {showPast && past.map(row)}
         </>
