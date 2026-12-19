@@ -114,23 +114,24 @@ function Dashboard({ fid }: { fid: string }) {
   const load = useCallback(async () => {
     const list = await listStudents(fid);
     setStudents(list);
-    const ss: Record<string, SessionLog[]> = {};
-    const aa: Record<string, AssessmentPart[]> = {};
-    for (const s of list) {
-      ss[s.id] = await listSessions(s.id);
-      aa[s.id] = await listAssessments(s.id);
-    }
-    setSessions(ss);
-    setAssess(aa);
-    const ex: Record<string, Exam | undefined> = {};
-    for (const s of list) {
-      const snap = await getDocs(collection(db, 'students', s.id, 'exams')).catch(() => null);
-      ex[s.id] = snap?.docs
-        .map((d) => ({ ...(d.data() as Exam), id: d.id }))
-        .filter((e) => !e.cancelled && e.at > Date.now())
-        .sort((a, b) => a.at - b.at)[0];
-    }
-    setNextExam(ex);
+    // Tải song song cho cả ba con để trang mở nhanh
+    const rows = await Promise.all(
+      list.map(async (s) => {
+        const [ss, aa, snap] = await Promise.all([
+          listSessions(s.id),
+          listAssessments(s.id),
+          getDocs(collection(db, 'students', s.id, 'exams')).catch(() => null),
+        ]);
+        const ex = snap?.docs
+          .map((d) => ({ ...(d.data() as Exam), id: d.id }))
+          .filter((e) => !e.cancelled && e.at > Date.now())
+          .sort((a, b) => a.at - b.at)[0];
+        return [s.id, ss, aa, ex] as const;
+      }),
+    );
+    setSessions(Object.fromEntries(rows.map((r) => [r[0], r[1]])));
+    setAssess(Object.fromEntries(rows.map((r) => [r[0], r[2]])));
+    setNextExam(Object.fromEntries(rows.map((r) => [r[0], r[3]])));
   }, [fid]);
   useEffect(() => {
     load().catch((e) => setMsg('Lỗi tải dữ liệu: ' + (e.code || e)));
