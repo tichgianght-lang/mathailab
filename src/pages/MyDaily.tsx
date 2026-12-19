@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { MonthCalendar } from '../components/MonthCalendar';
+import { calendarItems, daysUntil, kindLabel, watchExams, watchNotes, type CalNote, type Exam } from '../lib/calendar';
 import type { Student } from '../lib/model';
 import { fmtDate, fmtVn, groupTasks, prioLabel, studentStep, watchTasks, type Task } from '../lib/tasks';
 import { StatusBadge } from './ControlCenter';
@@ -8,16 +10,44 @@ export function MyDaily({ s }: { s: Student }) {
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [err, setErr] = useState('');
   const [showDone, setShowDone] = useState(false);
-  useEffect(() => watchTasks(s.id, setTasks, (e) => setErr((e as { code?: string }).code || e.message)), [s.id]);
+  const [exams, setExams] = useState<Exam[]>([]);
+  const [notes, setNotes] = useState<CalNote[]>([]);
+  useEffect(() => {
+    const onE = (e: Error) => setErr((e as { code?: string }).code || e.message);
+    const u = [watchTasks(s.id, setTasks, onE), watchExams(s.id, setExams, onE), watchNotes(s.id, setNotes, onE)];
+    return () => u.forEach((f) => f());
+  }, [s.id]);
   if (err) return <p className="err">Chưa tải được nhiệm vụ ({err}).</p>;
   if (!tasks) return null;
+  const soon = exams.filter((e) => !e.cancelled && e.at > Date.now() && daysUntil(e.at) <= (e.remindDays ?? 3));
   const g = groupTasks(tasks);
   const finished = [...g.waiting, ...g.submitted, ...g.done].sort((a, b) => (b.submittedAt ?? b.updatedAt) - (a.submittedAt ?? a.updatedAt));
   const nothing = g.today.length + g.overdue.length + g.upcoming.length === 0;
   return (
     <section className="section" data-testid="my-daily">
       <h2>MY DAILY LEARNING</h2>
-      {nothing && <p className="muted">Hôm nay con chưa có nhiệm vụ nào bố mẹ giao. Con có thể chọn một phân hệ bên dưới để khám phá.</p>}
+      {soon.length > 0 && (
+        <div style={{ marginTop: 6 }} data-testid="exam-soon">
+          <h3>Sắp kiểm tra</h3>
+          <div className="grid g2">
+            {soon.map((e) => {
+              const d = daysUntil(e.at);
+              return (
+                <div key={e.id} className="card taskcard" style={{ borderLeftColor: e.subjectColor }}>
+                  <div className="countdown">{d === 0 ? 'Hôm nay' : d === 1 ? 'Ngày mai' : `Còn ${d} ngày`}</div>
+                  <b>
+                    📝 {kindLabel(e.kind)}: {e.subjectName}
+                  </b>
+                  <div className="tiny">{fmtVn(e.at)}</div>
+                  {e.note && <div className="small">{e.note}</div>}
+                  <div className="tiny">Con ôn từ từ, ngủ đủ giấc là được nhé.</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {nothing && soon.length === 0 && <p className="muted">Hôm nay con chưa có nhiệm vụ nào bố mẹ giao. Con có thể chọn một phân hệ bên dưới để khám phá.</p>}
       {g.overdue.length > 0 && <Group title="Cần làm tiếp" note="Không sao cả, con làm tiếp khi sẵn sàng nhé." list={g.overdue} />}
       {g.today.length > 0 && <Group title="Hôm nay" list={g.today} />}
       {g.upcoming.length > 0 && <Group title="Sắp tới" list={g.upcoming} />}
@@ -29,6 +59,10 @@ export function MyDaily({ s }: { s: Student }) {
           {showDone && <Group title="Đã nộp" list={finished} />}
         </div>
       )}
+      <div style={{ marginTop: 20 }}>
+        <h3>Lịch tháng của con</h3>
+        <MonthCalendar items={calendarItems(tasks, exams, notes, (ms) => fmtVn(ms).slice(0, 5))} />
+      </div>
     </section>
   );
 }

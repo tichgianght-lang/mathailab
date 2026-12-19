@@ -135,3 +135,28 @@ describe('Con và nhiệm vụ', () => {
     await assertFails(writeWithHistory(as('uidTu'), TU, 't1', { studentNote: 'sửa', rev: 2 }, hist('student', 'note')));
   });
 });
+
+describe('Lịch thi và ghi chú theo ngày', () => {
+  const exam = (sid: string, x: Record<string, unknown> = {}) => ({ familyId: FID, sid, subjectName: 'Toán', kind: 'cuoi-ky', at: 1_900_000_000_000, note: 'Chương 1–3', cancelled: false, ...x });
+  const cn = (sid: string, x: Record<string, unknown> = {}) => ({ familyId: FID, sid, date: '2027-01-09', text: 'Học cờ 8h', cancelled: false, ...x });
+  it('bố mẹ thêm, sửa, hủy lịch thi và ghi chú; không xóa', async () => {
+    await assertSucceeds(setDoc(doc(as(FID), 'students', TU, 'exams', 'e1'), exam(TU)));
+    await assertSucceeds(updateDoc(doc(as(FID), 'students', TU, 'exams', 'e1'), { score: '9', cancelled: false }));
+    await assertSucceeds(updateDoc(doc(as(FID), 'students', TU, 'exams', 'e1'), { cancelled: true }));
+    await assertFails(deleteDoc(doc(as(FID), 'students', TU, 'exams', 'e1')));
+    await assertSucceeds(setDoc(doc(as(FID), 'students', TU, 'calnotes', 'n1'), cn(TU)));
+    await assertFails(setDoc(doc(as(FID), 'students', TU, 'calnotes', 'n2'), cn(TU, { text: '' })));
+    await assertFails(setDoc(doc(as(FID), 'students', TU, 'exams', 'e2'), exam(HA)));
+  });
+  it('con xem được lịch của mình, không xem được của chị em, không tự sửa', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'students', TU, 'exams', 'e1'), exam(TU));
+      await setDoc(doc(ctx.firestore(), 'students', HA, 'calnotes', 'n1'), cn(HA));
+    });
+    await assertSucceeds(getDocs(collection(as('uidTu'), 'students', TU, 'exams')));
+    await assertFails(getDocs(collection(as('uidTu'), 'students', HA, 'calnotes')));
+    await assertFails(updateDoc(doc(as('uidTu'), 'students', TU, 'exams', 'e1'), { at: 2_000_000_000_000 }));
+    await assertFails(setDoc(doc(as('uidTu'), 'students', TU, 'calnotes', 'x'), cn(TU)));
+    await assertFails(getDoc(doc(as(OTHER), 'students', TU, 'exams', 'e1')));
+  });
+});

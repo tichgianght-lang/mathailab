@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Avatar } from '../components/Brand';
+import { MonthCalendar } from '../components/MonthCalendar';
+import { EXAM_KINDS, addExam, addNote, calendarItems, daysUntil, kindLabel, updateExam, updateNote, watchExams, watchNotes, type CalNote, type Exam, type ExamKind } from '../lib/calendar';
 import { listStudents } from '../lib/data';
 import type { Student } from '../lib/model';
 import {
@@ -44,12 +46,14 @@ import {
 } from '../lib/tasks';
 import { ParentGate } from './Parent';
 
-type Tab = 'overview' | 'tasks' | 'new' | 'drafts' | 'subjects' | 'history';
+type Tab = 'overview' | 'tasks' | 'new' | 'drafts' | 'exams' | 'calendar' | 'subjects' | 'history';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Tổng quan' },
   { id: 'tasks', label: 'Nhiệm vụ' },
   { id: 'new', label: 'ADD NEW TASK' },
   { id: 'drafts', label: 'Bản nháp' },
+  { id: 'exams', label: 'Lịch thi' },
+  { id: 'calendar', label: 'Lịch tháng' },
   { id: 'subjects', label: 'Môn học' },
   { id: 'history', label: 'Lịch sử' },
 ];
@@ -66,6 +70,8 @@ function Center({ fid }: { fid: string }) {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [tasks, setTasks] = useState<Record<string, Task[]>>({});
   const [drafts, setDrafts] = useState<Assignment[]>([]);
+  const [exams, setExams] = useState<Record<string, Exam[]>>({});
+  const [notes, setNotes] = useState<Record<string, CalNote[]>>({});
   const [err, setErr] = useState('');
   const [editing, setEditing] = useState<{ init?: Partial<TaskFields> & { slugs?: string[] }; draftId?: string; key: number }>({ key: 0 });
   const [openTask, setOpenTask] = useState<{ sid: string; tid: string } | null>(null);
@@ -79,7 +85,12 @@ function Center({ fid }: { fid: string }) {
   }, [fid]);
   useEffect(() => {
     if (!students) return;
-    const uns = students.map((s) => watchTasks(s.id, (l) => setTasks((m) => ({ ...m, [s.id]: l })), (e) => setErr(errText(e))));
+    const onE = (e: Error) => setErr(errText(e));
+    const uns = students.flatMap((s) => [
+      watchTasks(s.id, (l) => setTasks((m) => ({ ...m, [s.id]: l })), onE),
+      watchExams(s.id, (l) => setExams((m) => ({ ...m, [s.id]: l })), onE),
+      watchNotes(s.id, (l) => setNotes((m) => ({ ...m, [s.id]: l })), onE),
+    ]);
     return () => uns.forEach((u) => u());
   }, [students]);
 
@@ -133,7 +144,7 @@ function Center({ fid }: { fid: string }) {
       {err && <p className="err">Lỗi: {err}</p>}
       {flash && <p className="note" role="status">{flash}</p>}
 
-      {tab === 'overview' && <Overview students={students} tasks={tasks} onOpen={(t) => (setOpenTask({ sid: t.sid, tid: t.id }), setTab('tasks'))} />}
+      {tab === 'overview' && <Overview students={students} tasks={tasks} exams={exams} onOpen={(t) => (setOpenTask({ sid: t.sid, tid: t.id }), setTab('tasks'))} />}
       {tab === 'tasks' && (
         <TasksTab
           students={students}
@@ -172,6 +183,10 @@ function Center({ fid }: { fid: string }) {
           onDiscard={(d) => discardDraft(fid, d.id).then(() => say('Đã bỏ bản nháp.')).catch((e) => setErr(errText(e)))}
         />
       )}
+      {tab === 'exams' && <ExamsTab fid={fid} students={students} subjects={subjects} exams={Object.values(exams).flat()} nameOf={(sid) => byId(sid)?.displayName ?? sid} say={say} />}
+      {tab === 'calendar' && (
+        <CalendarTab fid={fid} students={students} tasks={tasks} exams={exams} notes={notes} nameOf={(sid) => byId(sid)?.displayName ?? sid} say={say} />
+      )}
       {tab === 'subjects' && <Subjects fid={fid} students={students} subjects={subjects} tasks={all} />}
       {tab === 'history' && <HistoryTab fid={fid} all={all} nameOf={(sid) => byId(sid)?.displayName ?? sid} />}
     </>
@@ -179,7 +194,7 @@ function Center({ fid }: { fid: string }) {
 }
 
 /* ---------------- Tổng quan ---------------- */
-function Overview({ students, tasks, onOpen }: { students: Student[]; tasks: Record<string, Task[]>; onOpen: (t: Task) => void }) {
+function Overview({ students, tasks, exams, onOpen }: { students: Student[]; tasks: Record<string, Task[]>; exams: Record<string, Exam[]>; onOpen: (t: Task) => void }) {
   return (
     <div className="grid g3">
       {students.map((s) => {
@@ -203,6 +218,14 @@ function Overview({ students, tasks, onOpen }: { students: Student[]; tasks: Rec
               <Avatar name={s.displayName} color={s.color} size={44} />
               <div className="name">{s.displayName}</div>
             </div>
+            {(() => {
+              const nx = (exams[s.id] ?? []).find((e) => !e.cancelled && e.at > Date.now());
+              return nx ? (
+                <div className="note small">
+                  📝 Sắp thi: <b>{kindLabel(nx.kind)} {nx.subjectName}</b> · {fmtVn(nx.at)} (còn {daysUntil(nx.at)} ngày)
+                </div>
+              ) : null;
+            })()}
             {box('Hôm nay', g.today)}
             {box('Sắp tới', g.upcoming)}
             {box('Quá hạn, cần làm tiếp', g.overdue, g.overdue.length ? 'bad' : '')}
@@ -1118,6 +1141,240 @@ function HistoryTab({ fid, all, nameOf }: { fid: string; all: Task[]; nameOf: (s
             ))}
           </ul>
         )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Lịch thi ---------------- */
+function ExamsTab({ fid, students, subjects, exams, nameOf, say }: { fid: string; students: Student[]; subjects: Subject[]; exams: Exam[]; nameOf: (sid: string) => string; say: (m: string) => void }) {
+  const [slugs, setSlugs] = useState<string[]>([]);
+  const [subjectId, setSubjectId] = useState('');
+  const [kind, setKind] = useState<ExamKind>('cuoi-ky');
+  const [date, setDate] = useState(addDays(vnToday(), 7));
+  const [time, setTime] = useState('08:00');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [scoring, setScoring] = useState<string | null>(null);
+  const [score, setScore] = useState('');
+  const [scoreNote, setScoreNote] = useState('');
+  const [showPast, setShowPast] = useState(false);
+  const chosen = students.filter((s) => slugs.includes(s.slug));
+  const subj = subjects.find((s) => s.id === subjectId);
+  const now = Date.now();
+  const live = exams.filter((e) => !e.cancelled);
+  const upcoming = live.filter((e) => e.at >= now - 3 * 3600_000).sort((a, b) => a.at - b.at);
+  const past = live.filter((e) => e.at < now - 3 * 3600_000).sort((a, b) => b.at - a.at);
+  const save = async () => {
+    if (!chosen.length || !subj) return setErr('Cần chọn con và môn');
+    setBusy(true);
+    setErr('');
+    try {
+      await addExam(fid, chosen, { subjectId, subjectName: subj.name, subjectColor: subj.color, kind, at: vnToMs(date, time), note: note.trim(), remindDays: 3 });
+      say(`Đã thêm lịch ${kindLabel(kind)} ${subj.name} cho ${chosen.map((s) => s.displayName).join(', ')}.`);
+      setNote('');
+    } catch (e) {
+      setErr(errText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const row = (e: Exam) => (
+    <div key={e.sid + e.id} className="card stack" data-testid="exam-row">
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <div>
+          <span className="dot" style={{ background: e.subjectColor }} /> <b>{kindLabel(e.kind)}: {e.subjectName}</b> · {nameOf(e.sid)}
+          <div className="tiny">
+            {fmtVn(e.at)}
+            {e.at > now ? ` · còn ${daysUntil(e.at)} ngày` : ''}
+            {e.note ? ' · ' + e.note : ''}
+          </div>
+          {e.score && (
+            <div className="small">
+              Điểm: <b>{e.score}</b>
+              {e.scoreNote ? ' · ' + e.scoreNote : ''}
+            </div>
+          )}
+        </div>
+        <div className="row">
+          <button className="btn soft sm" onClick={() => (setScoring(e.sid + e.id), setScore(e.score ?? ''), setScoreNote(e.scoreNote ?? ''))}>
+            {e.score ? 'Sửa điểm' : 'Nhập điểm'}
+          </button>
+          <button className="btn ghost sm" onClick={() => updateExam(e, { cancelled: true }).then(() => say('Đã hủy lịch thi.')).catch((x) => setErr(errText(x)))}>
+            Hủy
+          </button>
+        </div>
+      </div>
+      {scoring === e.sid + e.id && (
+        <div className="row">
+          <input type="text" aria-label="Điểm" placeholder="Điểm (ví dụ 9, 9,5 hoặc A)" value={score} onChange={(x) => setScore(x.target.value)} style={{ maxWidth: 200 }} />
+          <input type="text" aria-label="Nhận xét" placeholder="Nhận xét (không bắt buộc)" value={scoreNote} onChange={(x) => setScoreNote(x.target.value)} style={{ maxWidth: 360 }} />
+          <button
+            className="btn sm"
+            onClick={() =>
+              updateExam(e, { score: score.trim(), scoreNote: scoreNote.trim() })
+                .then(() => (setScoring(null), say('Đã lưu điểm.')))
+                .catch((x) => setErr(errText(x)))
+            }
+          >
+            Lưu điểm
+          </button>
+        </div>
+      )}
+    </div>
+  );
+  return (
+    <div className="stack">
+      <div className="card stack" style={{ maxWidth: 820 }}>
+        <h2>Thêm lịch thi / kiểm tra</h2>
+        <div className="row">
+          {students.map((s) => (
+            <label key={s.slug} className={'pick' + (slugs.includes(s.slug) ? ' on' : '')}>
+              <input type="checkbox" checked={slugs.includes(s.slug)} onChange={(e) => setSlugs(e.target.checked ? [...slugs, s.slug] : slugs.filter((x) => x !== s.slug))} />
+              {s.displayName}
+            </label>
+          ))}
+        </div>
+        <div className="grid g2">
+          <div>
+            <label htmlFor="x-subj">Môn</label>
+            <select id="x-subj" value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
+              <option value="">– Chọn môn –</option>
+              {subjects
+                .filter((s) => s.active && (slugs.length === 0 || slugs.some((x) => s.students.includes(x))))
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="x-kind">Loại</label>
+            <select id="x-kind" value={kind} onChange={(e) => setKind(e.target.value as ExamKind)}>
+              {EXAM_KINDS.map((k) => (
+                <option key={k.id} value={k.id}>
+                  {k.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="x-date">Ngày thi</label>
+            <input id="x-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          </div>
+          <div>
+            <label htmlFor="x-time">Giờ</label>
+            <input id="x-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="x-note">Ghi chú (phạm vi ôn, phòng thi, cần mang gì…)</label>
+          <input id="x-note" type="text" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
+        </div>
+        {err && <p className="err">{err}</p>}
+        <div className="row">
+          <button className="btn" disabled={busy} onClick={save}>
+            Lưu lịch thi
+          </button>
+          <span className="tiny">Con sẽ thấy lịch này trên lịch tháng và được nhắc trước 3 ngày.</span>
+        </div>
+      </div>
+      <h3>Sắp tới</h3>
+      {upcoming.length === 0 ? <p className="muted small">Chưa có lịch thi sắp tới.</p> : upcoming.map(row)}
+      {past.length > 0 && (
+        <>
+          <button className="btn ghost sm" style={{ alignSelf: 'start' }} onClick={() => setShowPast(!showPast)}>
+            {showPast ? 'Ẩn' : 'Xem'} các kỳ thi đã qua ({past.length})
+          </button>
+          {showPast && past.map(row)}
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Lịch tháng của bố mẹ ---------------- */
+function CalendarTab({
+  fid,
+  students,
+  tasks,
+  exams,
+  notes,
+  nameOf,
+  say,
+}: {
+  fid: string;
+  students: Student[];
+  tasks: Record<string, Task[]>;
+  exams: Record<string, Exam[]>;
+  notes: Record<string, CalNote[]>;
+  nameOf: (sid: string) => string;
+  say: (m: string) => void;
+}) {
+  const [who, setWho] = useState('');
+  const [date, setDate] = useState(vnToday());
+  const [text, setText] = useState('');
+  const [slugs, setSlugs] = useState<string[]>(students.map((s) => s.slug));
+  const [err, setErr] = useState('');
+  const shown = students.filter((s) => !who || s.slug === who);
+  const items = shown.flatMap((s) => calendarItems(tasks[s.id] ?? [], exams[s.id] ?? [], notes[s.id] ?? [], (ms) => fmtVn(ms).slice(0, 5)));
+  const dayNotes = shown.flatMap((s) => (notes[s.id] ?? []).filter((n) => !n.cancelled && n.date === date));
+  return (
+    <div className="stack">
+      <div className="row">
+        <select aria-label="Xem lịch của" value={who} onChange={(e) => setWho(e.target.value)} style={{ width: 'auto' }}>
+          <option value="">Cả ba con</option>
+          {students.map((s) => (
+            <option key={s.slug} value={s.slug}>
+              {s.displayName}
+            </option>
+          ))}
+        </select>
+      </div>
+      <MonthCalendar items={items} nameOf={nameOf} onDay={setDate} />
+      <div className="card stack" style={{ maxWidth: 820 }}>
+        <h3>Ghi chú cho ngày {fmtDate(date)}</h3>
+        <p className="tiny">Bấm một ngày trên lịch để chọn. Ghi chú hiện trên lịch của con được chọn.</p>
+        <div className="row">
+          {students.map((s) => (
+            <label key={s.slug} className={'pick' + (slugs.includes(s.slug) ? ' on' : '')}>
+              <input type="checkbox" checked={slugs.includes(s.slug)} onChange={(e) => setSlugs(e.target.checked ? [...slugs, s.slug] : slugs.filter((x) => x !== s.slug))} />
+              {s.displayName}
+            </label>
+          ))}
+        </div>
+        <div className="row" style={{ flexWrap: 'nowrap' }}>
+          <input type="date" aria-label="Ngày ghi chú" value={date} onChange={(e) => setDate(e.target.value)} style={{ maxWidth: 180 }} />
+          <input type="text" aria-label="Nội dung ghi chú" maxLength={500} placeholder="Ví dụ: Thứ Bảy học cờ 8h, mang bút chì 2B" value={text} onChange={(e) => setText(e.target.value)} />
+          <button
+            className="btn sm"
+            disabled={!text.trim() || slugs.length === 0}
+            onClick={() =>
+              addNote(fid, students.filter((s) => slugs.includes(s.slug)), date, text)
+                .then(() => (setText(''), say('Đã thêm ghi chú lên lịch.')))
+                .catch((e) => setErr(errText(e)))
+            }
+          >
+            Thêm
+          </button>
+        </div>
+        {dayNotes.length > 0 && (
+          <ul className="hist">
+            {dayNotes.map((n) => (
+              <li key={n.sid + n.id} className="row" style={{ justifyContent: 'space-between' }}>
+                <span className="small">
+                  💬 {n.text} · {nameOf(n.sid)}
+                </span>
+                <button className="btn ghost sm" onClick={() => updateNote(n, { cancelled: true }).then(() => say('Đã bỏ ghi chú.')).catch((e) => setErr(errText(e)))}>
+                  Bỏ
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {err && <p className="err">{err}</p>}
       </div>
     </div>
   );
