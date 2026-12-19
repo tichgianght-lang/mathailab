@@ -4,10 +4,11 @@ import { addDays, fmtDate, vnToday } from '../lib/tasks';
 
 const DOW = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const ICON: Record<CalItem['type'], string> = { deadline: '⏰', assign: '📌', exam: '📝', note: '💬' };
-const TYPE_LABEL: Record<CalItem['type'], string> = { deadline: 'Hạn nộp', assign: 'Ngày giao', exam: 'Kiểm tra / thi', note: 'Ghi chú' };
+const TYPE_SHORT: Record<CalItem['type'], string> = { deadline: 'Hạn nộp', assign: 'Ngày giao', exam: 'Kiểm tra', note: 'Ghi chú' };
 
 /** Lịch tháng: bấm một ngày để xem chi tiết. Trên điện thoại ô ngày chỉ hiện chấm màu. */
-export function MonthCalendar({ items, nameOf, onDay }: { items: CalItem[]; nameOf?: (sid: string) => string; onDay?: (date: string) => void }) {
+export function MonthCalendar({ items, nameOf, onDay, compact }: { items: CalItem[]; nameOf?: (sid: string) => string; onDay?: (date: string) => void; compact?: boolean }) {
+  const [open, setOpen] = useState<string | null>(null);
   const today = vnToday();
   const [month, setMonth] = useState(today.slice(0, 7)); // YYYY-MM
   const [sel, setSel] = useState(today);
@@ -26,7 +27,7 @@ export function MonthCalendar({ items, nameOf, onDay }: { items: CalItem[]; name
   const [y, m] = month.split('-');
   const selItems = byDate.get(sel) ?? [];
   return (
-    <div className="card cal" data-testid="month-calendar">
+    <div className={'card cal' + (compact ? ' compact' : '')} data-testid="month-calendar">
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <button className="btn ghost sm" onClick={() => shift(-1)} aria-label="Tháng trước">
           ‹
@@ -53,7 +54,7 @@ export function MonthCalendar({ items, nameOf, onDay }: { items: CalItem[]; name
           const list = byDate.get(d) ?? [];
           const cls = ['cal-day', d.startsWith(month) ? '' : 'out', d === today ? 'today' : '', d === sel ? 'sel' : ''].join(' ');
           return (
-            <button key={d} className={cls} onClick={() => (setSel(d), onDay?.(d))} data-date={d}>
+            <button key={d} className={cls + (list.some((x) => x.type === 'exam') ? ' has-exam' : '')} onClick={() => (setSel(d), setOpen(null), onDay?.(d))} data-date={d} aria-label={`${d}: ${list.length} việc`}>
               <span className="n">{Number(d.slice(8))}</span>
               <span className="items">
                 {list.slice(0, 3).map((it) => (
@@ -80,17 +81,36 @@ export function MonthCalendar({ items, nameOf, onDay }: { items: CalItem[]; name
           <ul className="hist">
             {selItems.map((it) => (
               <li key={it.key} className={it.done ? 'done' : ''}>
-                <span className="dot" style={{ background: it.color }} /> {ICON[it.type]} <b>{it.title}</b>
-                <div className="tiny">
-                  {TYPE_LABEL[it.type]} · {it.sub}
-                  {nameOf ? ' · ' + nameOf(it.sid) : ''}
-                </div>
+                <button className="cal-item-btn" onClick={() => setOpen(open === it.key ? null : it.key)} aria-expanded={open === it.key}>
+                  <span className="dot" style={{ background: it.color }} /> {ICON[it.type]} <b>{it.title}</b>
+                  <div className="tiny">
+                    {TYPE_SHORT[it.type]} · {it.sub}
+                    {nameOf ? ' · ' + nameOf(it.sid) : ''}
+                    {it.detail.length > 0 || (it.links ?? []).length > 0 ? (open === it.key ? ' · thu gọn' : ' · bấm để xem chi tiết') : ''}
+                  </div>
+                </button>
+                {open === it.key && (
+                  <div className="cal-more small" data-testid="cal-more">
+                    {it.detail.map((l, i) => (
+                      <div key={i} className="pre">
+                        {l}
+                      </div>
+                    ))}
+                    {(it.links ?? []).map((l) => (
+                      <div key={l}>
+                        <a href={l} target="_blank" rel="noopener noreferrer">
+                          {l}
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </li>
             ))}
           </ul>
         )}
       </div>
-      <div className="tiny">⏰ hạn nộp · 📌 ngày giao · 📝 kiểm tra/thi · 💬 ghi chú của bố mẹ</div>
+      <div className="tiny">⏰ hạn nộp · 📝 kiểm tra/thi · 💬 ghi chú của bố mẹ. Bấm vào một ngày để xem việc.</div>
     </div>
   );
 }

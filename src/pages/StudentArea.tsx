@@ -8,7 +8,7 @@ import { listAssessments, listSessions, weekStart } from '../lib/data';
 import type { AssessmentPart, SessionLog, Student } from '../lib/model';
 import { TESTS } from '../lib/placement';
 import { useStudent } from '../lib/useStudent';
-import { MyDaily } from './MyDaily';
+import { KidCalendar, MyDaily, useKidData } from './MyDaily';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 
@@ -74,6 +74,7 @@ const BADGES: Record<string, string> = {
 
 function Hub({ s }: { s: Student }) {
   const nav = useNavigate();
+  const data = useKidData(s.id);
   const { thisWeek } = useWeekSessions(s.id);
   const assessments = useAssessments(s.id);
   const test = TESTS[s.placementForm];
@@ -98,7 +99,14 @@ function Hub({ s }: { s: Student }) {
         </div>
       </section>
 
-      <MyDaily s={s} />
+      <div className="kid-cols">
+        <div className="kid-col" data-testid="col-calendar">
+          <KidCalendar data={data} />
+        </div>
+        <div className="kid-col" data-testid="col-daily">
+          <MyDaily s={s} data={data} />
+        </div>
+        <div className="kid-col" data-testid="col-other">
 
       <div className="grid g2 section">
         <div className="card">
@@ -165,6 +173,8 @@ function Hub({ s }: { s: Student }) {
           ))}
         </div>
       </section>
+        </div>
+      </div>
     </>
   );
 }
