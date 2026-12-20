@@ -107,6 +107,45 @@ describe('Lộ trình Toán', () => {
   });
 });
 
+describe('Tài khoản chỉ đọc (tổng kết hằng tháng)', () => {
+  const READER = 'readerBot';
+  const withReader = () => env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'families', FID), { parents: [FID], readers: [READER] });
+    await setDoc(doc(ctx.firestore(), 'families', FID, 'subjects', 's1'), { name: 'Toán' });
+    await setDoc(doc(ctx.firestore(), 'students', `${FID}_tu`, 'tasks', 't1', 'history', 'r1'), { by: 'parent' });
+  });
+  it('bố mẹ thêm/gỡ được tài khoản đọc', async () => {
+    await assertSucceeds(updateDoc(doc(as(FID), 'families', FID), { readers: [READER] }));
+    await assertSucceeds(updateDoc(doc(as(FID), 'families', FID), { readers: [] }));
+  });
+  it('chưa được thêm thì không đọc được gì', async () => {
+    await assertFails(getDoc(doc(as(READER), 'students', `${FID}_tu`)));
+    await assertFails(getDocs(collection(as(READER), 'families', FID, 'subjects')));
+  });
+  it('được thêm: đọc hồ sơ, bài làm, môn học, lần giao của gia đình đó', async () => {
+    await withReader();
+    const r = as(READER);
+    await assertSucceeds(getDoc(doc(r, 'families', FID)));
+    await assertSucceeds(getDocs(query(collection(r, 'students'), where('familyId', '==', FID))));
+    await assertSucceeds(getDocs(collection(r, 'students', `${FID}_ha`, 'assessments')));
+    await assertSucceeds(getDocs(collection(r, 'students', `${FID}_tu`, 'progress')));
+    await assertSucceeds(getDocs(collection(r, 'students', `${FID}_tu`, 'tasks', 't1', 'history')));
+    await assertSucceeds(getDocs(collection(r, 'families', FID, 'subjects')));
+    await assertSucceeds(getDocs(collection(r, 'families', FID, 'assignments')));
+  });
+  it('không ghi, không xóa được gì; không đọc được gia đình khác, hộp thư, nhật ký', async () => {
+    await withReader();
+    const r = as(READER);
+    await assertFails(updateDoc(doc(r, 'students', `${FID}_tu`), { xp: 1 }));
+    await assertFails(setDoc(doc(r, 'students', `${FID}_tu`, 'progress', 'x'), { a: 1 }));
+    await assertFails(deleteDoc(doc(r, 'students', `${FID}_ha`, 'assessments', 'a1')));
+    await assertFails(setDoc(doc(r, 'families', FID, 'subjects', 's2'), { name: 'x', category: 'minglab', color: '#000', active: true, students: [] }));
+    await assertFails(updateDoc(doc(r, 'families', FID), { readers: [READER, 'x'] }));
+    await assertFails(getDocs(collection(r, 'families', FID, 'audit')));
+    await assertFails(getDoc(doc(r, 'families', OTHER)));
+  });
+});
+
 describe('Chưa đăng nhập', () => {
   it('không đọc được gì', async () => {
     const db = env.unauthenticatedContext().firestore();

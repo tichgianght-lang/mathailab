@@ -9,9 +9,12 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function family(fid) { return get(/databases/$(database)/documents/families/$(fid)).data; }
     function isParent(fid) { return signedIn() && request.auth.uid in family(fid).parents; }
+    // Tài khoản chỉ đọc (trợ lý tổng kết hằng tháng): bố mẹ thêm uid vào families/{fid}.readers. Chỉ được đọc, không ghi gì.
+    function isReader(fid) { return signedIn() && request.auth.uid in family(fid).get('readers', []); }
 
     match /families/{fid} {
-      allow read: if signedIn() && (fid == request.auth.uid || (resource != null && request.auth.uid in resource.data.parents));
+      allow read: if signedIn() && (fid == request.auth.uid || (resource != null && (request.auth.uid in resource.data.parents
+        || request.auth.uid in resource.data.get('readers', []))));
       allow create: if signedIn() && fid == request.auth.uid
         && request.resource.data.parents == [request.auth.uid];
       allow update: if signedIn() && request.auth.uid in resource.data.parents
@@ -20,12 +23,12 @@ service cloud.firestore {
 
       // Parent Control Center: môn học, lần giao (kể cả bản nháp), mẫu, hộp thư, nhật ký. Chỉ bố mẹ; con không đọc được.
       match /subjects/{id} {
-        allow read: if isParent(fid);
+        allow read: if isParent(fid) || isReader(fid);
         allow create, update: if isParent(fid) && validSubject(request.resource.data);
         allow delete: if false;
       }
       match /assignments/{id} {
-        allow read: if isParent(fid);
+        allow read: if isParent(fid) || isReader(fid);
         allow create, update: if isParent(fid) && request.resource.data.familyId == fid
           && request.resource.data.status in ['draft', 'assigned', 'discarded'];
         allow delete: if false;
@@ -75,8 +78,9 @@ service cloud.firestore {
       function stu() { return get(/databases/$(database)/documents/students/$(sid)).data; }
       function isSelf() { return signedIn() && stu().authUid == request.auth.uid; }
       function isMyParent() { return isParent(stu().familyId); }
+      function isMyReader() { return isReader(stu().familyId); }
 
-      allow read: if signedIn() && (resource.data.authUid == request.auth.uid || isParent(resource.data.familyId));
+      allow read: if signedIn() && (resource.data.authUid == request.auth.uid || isParent(resource.data.familyId) || isReader(resource.data.familyId));
       allow create: if isParent(request.resource.data.familyId)
         && sid == request.resource.data.familyId + '_' + request.resource.data.slug;
       allow update: if signedIn() && (
@@ -92,7 +96,7 @@ service cloud.firestore {
 
       // Bài làm, buổi học, kết quả UMS, dự án: con ghi của mình, phụ huynh toàn quyền
       match /{sub}/{docId} {
-        allow read: if isSelf() || isMyParent();
+        allow read: if isSelf() || isMyParent() || isMyReader();
         allow create, update: if (isMyParent() && !(sub in ['tasks', 'files', 'exams', 'calnotes']))
           || (isSelf() && sub in ['assessments', 'sessions', 'ums', 'progress', 'projects'] && request.resource.size() < 200);
         allow delete: if isMyParent() && !(sub in ['tasks', 'files', 'exams', 'calnotes']);
@@ -116,7 +120,7 @@ service cloud.firestore {
         allow delete: if false;
 
         match /history/{hid} {
-          allow read: if isSelf() || isMyParent();
+          allow read: if isSelf() || isMyParent() || isMyReader();
           allow create: if hid == 'r' + string(getAfter(/databases/$(database)/documents/students/$(sid)/tasks/$(tid)).data.rev)
             && (isMyParent() || (isSelf() && request.resource.data.by == 'student'
                 && request.resource.data.action in ['start', 'submit', 'note']));
@@ -144,7 +148,7 @@ service cloud.firestore {
 
       // File đính kèm của từng con (đợt 2)
       match /files/{fileId} {
-        allow read: if isSelf() || isMyParent();
+        allow read: if isSelf() || isMyParent() || isMyReader();
         allow create, update: if isMyParent() && request.resource.size() < 20;
         allow delete: if false;
       }

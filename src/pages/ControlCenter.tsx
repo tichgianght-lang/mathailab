@@ -1,3 +1,4 @@
+import { ReaderAccounts } from '../components/ReaderAccounts';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Avatar } from '../components/Brand';
@@ -145,6 +146,7 @@ function Center({ fid }: { fid: string }) {
       {flash && <p className="note" role="status">{flash}</p>}
 
       {tab === 'overview' && <Overview students={students} tasks={tasks} exams={exams} onOpen={(t) => (setOpenTask({ sid: t.sid, tid: t.id }), setTab('tasks'))} />}
+      {tab === 'overview' && <ReaderAccounts fid={fid} />}
       {tab === 'tasks' && (
         <TasksTab
           students={students}
