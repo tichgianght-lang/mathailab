@@ -91,6 +91,22 @@ describe('Học sinh', () => {
   });
 });
 
+describe('Lộ trình Toán', () => {
+  const rm = { kind: 'roadmap', lessonId: 'tu-w2-1', week: 2, title: 't', attempt: 0, startedAt: 1, finishedAt: 2, correct: 1, total: 2, answers: [], openAnswer: '' };
+  it('bố mẹ mở tuần cho con; con không tự mở tuần', async () => {
+    await assertSucceeds(updateDoc(doc(as(FID), 'students', `${FID}_tu`), { roadmapWeek: 3 }));
+    await assertFails(updateDoc(doc(as('uidTu'), 'students', `${FID}_tu`), { roadmapWeek: 4 }));
+  });
+  it('con lưu và đọc bài làm lộ trình của mình, không đọc/ghi được của chị em', async () => {
+    await assertSucceeds(setDoc(doc(as('uidTu'), 'students', `${FID}_tu`, 'progress', 'rm_tu-w2-1_0'), rm));
+    await assertSucceeds(getDocs(collection(as('uidTu'), 'students', `${FID}_tu`, 'progress')));
+    await assertFails(getDocs(collection(as('uidHa'), 'students', `${FID}_tu`, 'progress')));
+    await assertFails(setDoc(doc(as('uidHa'), 'students', `${FID}_tu`, 'progress', 'rm_x_0'), rm));
+    await assertSucceeds(getDocs(collection(as(FID), 'students', `${FID}_tu`, 'progress')));
+    await assertFails(getDocs(collection(as(OTHER), 'students', `${FID}_tu`, 'progress')));
+  });
+});
+
 describe('Chưa đăng nhập', () => {
   it('không đọc được gì', async () => {
     const db = env.unauthenticatedContext().firestore();

@@ -23,6 +23,8 @@ export interface Student {
   /** Cấp độ 1–5 theo 7 nhóm To\u00e1n; chỉ phụ huynh ghi (sau khi xem kết quả đánh giá) */
   levels: Partial<Record<GroupId, number>>;
   techStage: 'unplugged' | 'scratch' | 'python';
+  /** Lộ trình Toán: bố mẹ mở đến tuần này (2–12). Chưa có = chưa mở */
+  roadmapWeek?: number;
   placementForm: string;
   xp: number;
   badges: string[];

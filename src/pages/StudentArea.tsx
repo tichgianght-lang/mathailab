@@ -9,6 +9,7 @@ import type { AssessmentPart, SessionLog, Student } from '../lib/model';
 import { TESTS } from '../lib/placement';
 import { useStudent } from '../lib/useStudent';
 import { KidCalendar, MyDaily, useKidData } from './MyDaily';
+import { RoadmapCard } from './Roadmap';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 
@@ -104,6 +105,7 @@ function Hub({ s }: { s: Student }) {
           <KidCalendar data={data} />
         </div>
         <div className="kid-col" data-testid="col-daily">
+          <RoadmapCard s={s} />
           <MyDaily s={s} data={data} />
         </div>
         <div className="kid-col" data-testid="col-other">
@@ -215,7 +217,9 @@ export function MathPage() {
               );
             })}
           </div>
-          <p className="note section">Bài học theo cấp độ của con sẽ mở từ tuần 2 (từ thứ Hai 11/01/2027), sau khi bố mẹ xem kết quả bài khám phá.</p>
+          <section className="section">
+            <RoadmapCard s={s} />
+          </section>
         </>
       )}
     </StudentShell>
