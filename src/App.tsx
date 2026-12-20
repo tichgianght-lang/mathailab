@@ -4,6 +4,7 @@ import Home from './pages/Home';
 import { ParentHome, ParentStudent } from './pages/Parent';
 import { ControlCenterPage } from './pages/ControlCenter';
 import PlacementRun from './pages/PlacementRun';
+import { LessonRunPage, RoadmapPage } from './pages/Roadmap';
 import { ChallengePage, MathPage, StudentHub, TechPage, UmsPage } from './pages/StudentArea';
 import StudentLogin from './pages/StudentLogin';
 import UmsRun from './pages/UmsRun';
@@ -23,6 +24,8 @@ export default function App() {
           <Route path="/login/:slug" element={<StudentLogin />} />
           <Route path="/s" element={<StudentOnly><StudentHub /></StudentOnly>} />
           <Route path="/s/math" element={<StudentOnly><MathPage /></StudentOnly>} />
+          <Route path="/s/lo-trinh" element={<StudentOnly><RoadmapPage /></StudentOnly>} />
+          <Route path="/s/lo-trinh/:lessonId" element={<StudentOnly><LessonRunPage /></StudentOnly>} />
           <Route path="/s/tech" element={<StudentOnly><TechPage /></StudentOnly>} />
           <Route path="/s/challenge" element={<StudentOnly><ChallengePage /></StudentOnly>} />
           <Route path="/s/ums" element={<StudentOnly><UmsPage /></StudentOnly>} />

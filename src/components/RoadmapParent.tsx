@@ -1,0 +1,185 @@
+import { useEffect, useState } from 'react';
+import { PLAN, authoredWeeks, weeksOf } from '../content/roadmap';
+import { reasonLabel, type Student } from '../lib/model';
+import { byLesson, listRoadmapProgress, setRoadmapWeek, type RmProgress } from '../lib/roadmap';
+
+const fmtDate = (t: number) => new Date(t).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+/** Một dòng mở tuần cho một con */
+export function RoadmapOpener({ s, onChange, compact }: { s: Student; onChange: () => void; compact?: boolean }) {
+  const weeks = authoredWeeks(s.slug);
+  const cur = s.roadmapWeek ?? 0;
+  const nextWeek = weeks.find((w) => w > cur);
+  const [pick, setPick] = useState(nextWeek ?? weeks[weeks.length - 1]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const apply = async (w: number) => {
+    setBusy(true);
+    setErr('');
+    try {
+      await setRoadmapWeek(s.id, w);
+      onChange();
+    } catch (e) {
+      setErr('Chưa lưu được: ' + ((e as { code?: string }).code || e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="stack" data-testid={'rm-open-' + s.slug}>
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <b>{s.displayName}</b>
+        {cur ? <span className="badge good">Đang mở đến tuần {cur}</span> : <span className="badge">Chưa mở</span>}
+      </div>
+      <div className="row">
+        {nextWeek && (
+          <button className="btn sm" disabled={busy} onClick={() => apply(nextWeek)} data-testid={'rm-next-' + s.slug}>
+            {cur ? `Mở thêm tuần ${nextWeek}` : `Mở tuần ${nextWeek} cho con`}
+          </button>
+        )}
+        {!compact && (
+          <>
+            <select value={pick} onChange={(e) => setPick(Number(e.target.value))} style={{ width: 'auto' }}>
+              {weeks.map((w) => (
+                <option key={w} value={w}>
+                  Đến tuần {w}: {PLAN[s.slug]?.[w]}
+                </option>
+              ))}
+            </select>
+            <button className="btn ghost sm" disabled={busy || pick === cur} onClick={() => apply(pick)}>
+              Đặt
+            </button>
+            {cur > 0 && (
+              <button className="btn ghost sm" disabled={busy} onClick={() => apply(0)}>
+                Tạm đóng
+              </button>
+            )}
+          </>
+        )}
+      </div>
+      {!nextWeek && <p className="tiny">Đã mở hết các tuần đã soạn ({weeks.join(', ')}). Tuần sau đang được soạn.</p>}
+      {err && <p className="err">{err}</p>}
+    </div>
+  );
+}
+
+/** Bảng mở lộ trình cho cả ba con (trang tổng quan của bố mẹ) */
+export function RoadmapPanel({ students, onChange }: { students: Student[]; onChange: () => void }) {
+  return (
+    <section className="section" data-testid="roadmap-panel">
+      <h2>📘 Lộ trình Toán 12 tuần</h2>
+      <p className="small muted">
+        Bài học hằng ngày theo lộ trình đã lập (báo cáo giai đoạn 1). Bố mẹ mở từng tuần cho từng con; con thấy bài ở cột MY DAILY LEARNING. Đã soạn xong tuần 2, 3, 4 cho cả ba con. Kết quả từng bài xem trong trang của từng con.
+      </p>
+      <div className="grid g3">
+        {students.map((s) => (
+          <div key={s.id} className="card">
+            <RoadmapOpener s={s} onChange={onChange} compact />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Mở tuần + kết quả từng bài (trang chi tiết một con) */
+export function RoadmapResults({ s, onChange }: { s: Student; onChange: () => void }) {
+  const [list, setList] = useState<RmProgress[] | null>(null);
+  const [open, setOpen] = useState('');
+  useEffect(() => {
+    listRoadmapProgress(s.id).then(setList).catch(() => setList([]));
+  }, [s.id]);
+  const by = byLesson(list ?? []);
+  const cur = s.roadmapWeek ?? 0;
+  return (
+    <section className="section" data-testid="roadmap-results">
+      <h2>📘 Lộ trình Toán</h2>
+      <div className="card">
+        <RoadmapOpener s={s} onChange={onChange} />
+      </div>
+      {weeksOf(s.slug)
+        .filter((w) => w.week <= cur)
+        .map((w) => (
+          <div key={w.week} className="card section">
+            <h3>
+              Tuần {w.week}: {w.title}
+            </h3>
+            <table className="t">
+              <thead>
+                <tr>
+                  <th>Bài</th>
+                  <th>Lần làm</th>
+                  <th>Gần nhất</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {w.lessons.map((l) => {
+                  const tries = by.get(l.id) ?? [];
+                  const last = tries[tries.length - 1];
+                  return (
+                    <tr key={l.id}>
+                      <td>{l.title}</td>
+                      <td>{tries.length || '–'}</td>
+                      <td>{last ? `${last.correct}/${last.total} · ${fmtDate(last.finishedAt)}` : 'Chưa làm'}</td>
+                      <td>
+                        {last && (
+                          <button className="linkish" onClick={() => setOpen(open === l.id ? '' : l.id)}>
+                            {open === l.id ? 'Ẩn' : 'Xem bài làm'}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {w.lessons
+              .filter((l) => l.id === open)
+              .map((l) => (
+                <div key={l.id} className="stack" style={{ marginTop: 12 }}>
+                  {(by.get(l.id) ?? []).map((p) => (
+                    <Attempt key={p.attempt} p={p} openPrompt={l.open} />
+                  ))}
+                </div>
+              ))}
+          </div>
+        ))}
+    </section>
+  );
+}
+
+function Attempt({ p, openPrompt }: { p: RmProgress; openPrompt: string }) {
+  const mins = Math.max(1, Math.round((p.finishedAt - p.startedAt) / 60000));
+  return (
+    <div className="card" style={{ background: '#fbfcff' }}>
+      <div className="small">
+        <b>Lần {p.attempt + 1}</b> · {fmtDate(p.finishedAt)} · khoảng {mins} phút · đúng {p.correct}/{p.total}
+      </div>
+      <ul className="small" style={{ margin: '8px 0' }}>
+        {p.answers.map((a) => (
+          <li key={a.i}>
+            {a.correct === true ? '✅' : a.correct === false ? '❌' : '📝'} 
+            {a.prompt}
+            {a.correct !== true && (
+              <span className="muted">
+                {' '}
+                → con trả lời: <b>{a.given || '(để trống)'}</b>
+                {a.answer ? ` · đáp án: ${a.answer}` : ''}
+                {a.tries > 1 && a.correct !== null ? ` · ${a.tries} lần thử` : ''}
+                {a.reason ? ` · lý do: ${reasonLabel(a.reason)}` : ''}
+              </span>
+            )}
+            {a.correct === true && a.tries > 1 && <span className="tiny"> (đúng ở lần thử thứ 2)</span>}
+          </li>
+        ))}
+      </ul>
+      <div className="small">
+        <b>Câu mở:</b> {openPrompt}
+      </div>
+      <div className="note" style={{ marginTop: 6 }}>
+        {p.openAnswer || <span className="muted">Con chưa viết.</span>}
+      </div>
+    </div>
+  );
+}

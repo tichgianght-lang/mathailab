@@ -25,6 +25,7 @@ import { SEED_PROFILES, reasonLabel, type AssessmentPart, type SessionLog, type 
 import { TESTS, findQuestion, suggestLevels } from '../lib/placement';
 import { kindLabel, type Exam } from '../lib/calendar';
 import { fmtVn } from '../lib/tasks';
+import { RoadmapPanel, RoadmapResults } from '../components/RoadmapParent';
 
 /** Ô đăng nhập email cho tài khoản kiểm thử: chỉ hiện khi địa chỉ có ?test=1 */
 const TEST_LOGIN = typeof location !== 'undefined' && new URLSearchParams(location.search).has('test');
@@ -200,6 +201,8 @@ function Dashboard({ fid }: { fid: string }) {
         </div>
       )}
 
+      {students && students.length > 0 && <RoadmapPanel students={students} onChange={() => load().catch(() => {})} />}
+
       {students && missing.length > 0 && (
         <section className="section">
           <h2>Tạo tài khoản cho các con</h2>
@@ -329,7 +332,9 @@ function StudentDetail() {
       </section>
       {saved && <p className="note">{saved}</p>}
 
-      <div className="grid g2">
+      <RoadmapResults s={s} onChange={() => load()} />
+
+      <div className="grid g2 section">
         <div className="card">
           <h3>Hồ sơ năng lực</h3>
           <p className="small"><b>Thế mạnh:</b> {s.learningProfile.strengths.join('; ')}</p>
