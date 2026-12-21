@@ -80,3 +80,9 @@ npm run dev:emu              # http://127.0.0.1:5173/mathailab/
 - Giờ dùng giờ Việt Nam (UTC+7): `assignDate` dạng YYYY-MM-DD, `deadline` là mốc ms.
 - Kiểm thử: `npm run test:rules` (32 bài), kịch bản trình duyệt 10 mục chạy trên emulator.
 - Đăng nhập email cho tài khoản kiểm thử: thêm `?test=1` vào địa chỉ (ví dụ `/mathailab/?test=1#/parent`).
+
+## Bài làm con gửi cho bố mẹ
+
+- Trong MY DAILY LEARNING, mỗi nhiệm vụ đang làm có ô “Gửi bài làm cho bố mẹ”: chụp ảnh, tải ảnh/file, kéo thả, dán ảnh chụp màn hình (Ctrl+V), dán link.
+- Lưu ở `students/{sid}/attachments/{id}` trong Firestore (không cần Firebase Storage, không phát sinh gói trả phí). Ảnh được thu nhỏ, nén JPEG trên máy; file khác tối đa khoảng 650 KB, lớn hơn thì gửi link Google Drive.
+- Con thêm/bỏ khi nhiệm vụ còn đang làm; nộp rồi thì khóa. Bố mẹ xem trong Parent Control Center (chi tiết nhiệm vụ).

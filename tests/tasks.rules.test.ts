@@ -160,3 +160,43 @@ describe('Lịch thi và ghi chú theo ngày', () => {
     await assertFails(getDoc(doc(as(OTHER), 'students', TU, 'exams', 'e1')));
   });
 });
+
+describe('Bài làm đính kèm', () => {
+  const img = (by: 'student' | 'parent' = 'student', extra: Record<string, unknown> = {}) => ({
+    familyId: FID, sid: TU, taskId: 't1', kind: 'image', name: 'bai.jpg', mime: 'image/jpeg', size: 30,
+    data: 'data:image/jpeg;base64,AAAA', at: 1, by, ...extra,
+  });
+  const link = { familyId: FID, sid: TU, taskId: 't1', kind: 'link', name: 'x', mime: 'text/uri-list', size: 20, url: 'https://scratch.mit.edu/projects/1', at: 1, by: 'student' };
+  const att = (db: Firestore, sid = TU, id = 'a1') => doc(db, 'students', sid, 'attachments', id);
+
+  it('con gửi ảnh, link cho nhiệm vụ đang làm; bố mẹ và con xem được', async () => {
+    await assertSucceeds(setDoc(att(as('uidTu')), img()));
+    await assertSucceeds(setDoc(att(as('uidTu'), TU, 'a2'), link));
+    await assertSucceeds(getDoc(att(as(FID))));
+    await assertSucceeds(getDoc(att(as('uidTu'))));
+  });
+  it('con khác, gia đình khác không xem, không gửi được', async () => {
+    await assertSucceeds(setDoc(att(as('uidTu')), img()));
+    await assertFails(getDoc(att(as('uidHa'))));
+    await assertFails(getDoc(att(as(OTHER))));
+    await assertFails(setDoc(att(as('uidHa'), TU, 'a3'), img()));
+  });
+  it('sai dữ liệu: link không phải http, ảnh quá lớn, trường lạ, mạo danh bố mẹ', async () => {
+    await assertFails(setDoc(att(as('uidTu')), { ...link, url: 'javascript:alert(1)' }));
+    await assertFails(setDoc(att(as('uidTu')), img('student', { data: 'data:' + 'A'.repeat(960000) })));
+    await assertFails(setDoc(att(as('uidTu')), img('student', { extra: 1 })));
+    await assertFails(setDoc(att(as('uidTu')), img('parent')));
+  });
+  it('nhiệm vụ đã nộp: con không gửi thêm, không bỏ được; không ai sửa', async () => {
+    await assertSucceeds(setDoc(att(as('uidTu')), img()));
+    await env.withSecurityRulesDisabled(async (ctx) => updateDoc(doc(ctx.firestore(), 'students', TU, 'tasks', 't1'), { status: 'review' }));
+    await assertFails(setDoc(att(as('uidTu'), TU, 'a2'), img()));
+    await assertFails(deleteDoc(att(as('uidTu'))));
+    await assertFails(updateDoc(att(as(FID)), { name: 'khac.jpg' }));
+    await assertFails(deleteDoc(att(as(FID))));
+  });
+  it('con bỏ được ảnh của mình khi còn đang làm', async () => {
+    await assertSucceeds(setDoc(att(as('uidTu')), img()));
+    await assertSucceeds(deleteDoc(att(as('uidTu'))));
+  });
+});

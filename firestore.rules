@@ -100,9 +100,9 @@ service cloud.firestore {
       // Bài làm, buổi học, kết quả UMS, dự án: con ghi của mình, phụ huynh toàn quyền
       match /{sub}/{docId} {
         allow read: if isSelf() || isMyParent() || isMyReader();
-        allow create, update: if (isMyParent() && !(sub in ['tasks', 'files', 'exams', 'calnotes']))
+        allow create, update: if (isMyParent() && !(sub in ['tasks', 'files', 'exams', 'calnotes', 'attachments']))
           || (isSelf() && sub in ['assessments', 'sessions', 'ums', 'progress', 'projects'] && request.resource.size() < 200);
-        allow delete: if isMyParent() && !(sub in ['tasks', 'files', 'exams', 'calnotes']);
+        allow delete: if isMyParent() && !(sub in ['tasks', 'files', 'exams', 'calnotes', 'attachments']);
       }
 
       // Nhiệm vụ: bố mẹ giao và sửa nội dung; con chỉ đổi trạng thái theo bước và ghi chú của mình. Không ai xóa.
@@ -147,6 +147,28 @@ service cloud.firestore {
           && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 500
           && request.resource.data.cancelled is bool;
         allow delete: if false;
+      }
+
+      // Bài làm con gửi cho bố mẹ kèm nhiệm vụ: ảnh (đã nén), file nhỏ, link. Lưu trong Firestore, không cần Storage.
+      // Con thêm/bỏ khi nhiệm vụ còn đang làm; bố mẹ thêm được, không sửa, không xóa.
+      match /attachments/{aid} {
+        function taskOf(tid) { return get(/databases/$(database)/documents/students/$(sid)/tasks/$(tid)).data; }
+        function validAtt(d) {
+          return d.keys().hasOnly(['familyId', 'sid', 'taskId', 'kind', 'name', 'mime', 'size', 'data', 'url', 'at', 'by'])
+            && d.sid == sid && d.familyId == stu().familyId && d.taskId is string
+            && d.name is string && d.name.size() <= 200 && d.mime is string && d.mime.size() <= 120
+            && d.size is int && d.at is int
+            && ((d.kind == 'link' && d.url is string && d.url.size() <= 2000 && d.url.matches('^https?://.+') && !('data' in d))
+              || (d.kind in ['image', 'file'] && d.data is string && d.data.size() <= 950000 && d.data.matches('^data:.*') && !('url' in d)));
+        }
+        allow read: if isSelf() || isMyParent() || isMyReader();
+        allow create: if validAtt(request.resource.data) && (
+          (isSelf() && request.resource.data.by == 'student'
+            && taskOf(request.resource.data.taskId).status in ['assigned', 'in_progress'])
+          || (isMyParent() && request.resource.data.by == 'parent'));
+        allow update: if false;
+        allow delete: if isSelf() && resource.data.by == 'student'
+          && taskOf(resource.data.taskId).status in ['assigned', 'in_progress'];
       }
 
       // File đính kèm của từng con (đợt 2)

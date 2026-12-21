@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Attachments } from '../components/Attachments';
 import { MonthCalendar } from '../components/MonthCalendar';
 import { calendarItems, daysUntil, kindLabel, watchExams, watchNotes, type CalNote, type Exam } from '../lib/calendar';
 import type { Student } from '../lib/model';
@@ -154,6 +155,7 @@ function KidTask({ t }: { t: Task }) {
           )}
         </>
       )}
+      <Attachments t={t} editable={canAct} />
       {canAct && (
         <>
           <input type="text" aria-label="Ghi chú của con" placeholder="Con muốn nhắn gì với bố mẹ? (không bắt buộc)" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />

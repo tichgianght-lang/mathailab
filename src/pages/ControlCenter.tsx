@@ -1,3 +1,4 @@
+import { Attachments } from '../components/Attachments';
 import { ReaderAccounts } from '../components/ReaderAccounts';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -738,6 +739,7 @@ function TaskDetail({
             <b>Ghi chú của con:</b> {t.studentNote}
           </div>
         )}
+        <Attachments t={t} editable={false} />
 
         {(t.status === 'review' || t.status === 'submitted') && (
           <div className="card stack" style={{ background: '#f8f7ff' }}>
