@@ -4,10 +4,10 @@ import { countWays } from '../src/content/roadmap/ha';
 import { figSquares, figTriangles, rangeErrors } from '../src/content/roadmap/core';
 
 describe('Lộ trình: nội dung đã soạn', () => {
-  it('mỗi con có tuần 2–4, Tú/Hà 4 bài/tuần, Châu 3 bài/tuần (≤5 bài luyện)', () => {
+  it('mỗi con có tuần 2–4 và 6–12 (tuần 5 nghỉ Tết), Tú/Hà 4 bài/tuần, Châu 3 bài/tuần (≤5 bài luyện)', () => {
     for (const slug of ['tu', 'ha', 'chau']) {
       const weeks = ROADMAP[slug];
-      expect(weeks.map((w) => w.week)).toEqual([2, 3, 4]);
+      expect(weeks.map((w) => w.week)).toEqual([2, 3, 4, 6, 7, 8, 9, 10, 11, 12]);
       for (const w of weeks) {
         expect(w.lessons.length).toBe(slug === 'chau' ? 3 : 4);
         for (const l of w.lessons) {
@@ -62,7 +62,7 @@ describe('Lộ trình: nội dung đã soạn', () => {
     expect(openLessons('ha', undefined)).toEqual([]);
     const ls = openLessons('ha', 3);
     expect(new Set(ls.map((l) => l.week))).toEqual(new Set([2, 3]));
-    expect(openLessons('chau', 12).length).toBe(9);
+    expect(openLessons('chau', 12).length).toBe(30);
   });
 
   it('kiểm tra độc lập một số đáp án', () => {
