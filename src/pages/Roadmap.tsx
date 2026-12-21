@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { FIRST_WEEK, LAST_WEEK, PLAN, TECH_STAGES, checkItem, findLesson, isTechLesson, techLessonOpen, lessonItems, openLessons, weeksOf, type RmItem, type RmLesson } from '../content/roadmap';
+import { FIRST_WEEK, LAST_WEEK, PLAN, checkItem, findLesson, lessonItems, openLessons, weeksOf, type RmItem, type RmLesson } from '../content/roadmap';
 import { REASONS, reasonLabel, type Student } from '../lib/model';
 import { byLesson, listRoadmapProgress, submitRoadmapLesson, type RmAnswer, type RmProgress } from '../lib/roadmap';
 import { StudentShell } from './StudentArea';
@@ -140,7 +140,7 @@ const maxTries = (it: RmItem) => (it.kind === 'mc' && (it.options?.length ?? 0) 
 function LessonRun({ s }: { s: Student }) {
   const { lessonId = '' } = useParams();
   const lesson = findLesson(s.slug, lessonId);
-  const opened = !!lesson && (isTechLesson(lesson) ? techLessonOpen(lesson.id, s.techStage) : !!s.roadmapWeek && lesson.week <= s.roadmapWeek);
+  const opened = !!lesson && !!s.roadmapWeek && lesson.week <= s.roadmapWeek;
   const progress = useRoadmapProgress(s.id);
   if (!lesson) return <p className="muted">Không tìm thấy bài học.</p>;
   if (!opened) return <p className="muted">Bài này chưa được bố mẹ mở.</p>;
@@ -245,8 +245,8 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
         </p>
         {wrong.length > 0 && <p className="small">Những câu chưa đúng, con đọc lại lời giải rồi kể cho bố mẹ nghe cách làm nhé.</p>}
         <div className="row" style={{ justifyContent: 'center' }}>
-          <Link className="btn" to={isTechLesson(lesson) ? '/s/tech' : '/s/lo-trinh'}>
-            {isTechLesson(lesson) ? 'Về AI & TECHNOLOGY' : 'Về lộ trình'}
+          <Link className="btn" to="/s/lo-trinh">
+            Về lộ trình
           </Link>
           <button
             className="btn ghost"
@@ -268,7 +268,7 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
 
   const header = (
     <div>
-      <span className="badge brand">{isTechLesson(lesson) ? 'AI & TECHNOLOGY' : `Tuần ${lesson.week}`}</span> <span className="tiny">Khoảng {lesson.minutes} phút{d.attempt > 0 ? ` · lần làm thứ ${d.attempt + 1}` : ''}</span>
+      <span className="badge brand">Tuần {lesson.week}</span> <span className="tiny">Khoảng {lesson.minutes} phút{d.attempt > 0 ? ` · lần làm thứ ${d.attempt + 1}` : ''}</span>
       <h1 style={{ marginTop: 8 }}>{lesson.title}</h1>
       <p className="muted">
         <b>Mục tiêu:</b> {lesson.goal}
@@ -325,7 +325,7 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
     <div className="q stack">
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <span className="tiny">
-          {isTechLesson(lesson) ? 'AI & TECHNOLOGY' : `Tuần ${lesson.week}`} · {lesson.title}
+          Tuần {lesson.week} · {lesson.title}
         </span>
         <button className="btn ghost sm" onClick={() => save({ ...d, step: 'learn' })}>
           Xem lại phần học
@@ -418,42 +418,3 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
   );
 }
 
-
-/** Bài học AI & TECHNOLOGY của các chặng đã mở */
-export function TechLessons({ s }: { s: Student }) {
-  const done = useRoadmapProgress(s.id);
-  const by = byLesson(done ?? []);
-  const cur = Math.max(0, TECH_STAGES.findIndex((x) => x.id === s.techStage));
-  return (
-    <>
-      {TECH_STAGES.map((st, i) => {
-        if (i > cur) return null;
-        return (
-          <section key={st.id} className="section" data-testid={'tech-' + st.id}>
-            <h2>Bài học · {st.name}</h2>
-            {st.lessons.length === 0 ? (
-              <p className="small muted">Bài của chặng này đang được soạn.</p>
-            ) : (
-              <div className="grid g3">
-                {st.lessons.map((l, k) => {
-                  const tries = by.get(l.id) ?? [];
-                  const last = tries[tries.length - 1];
-                  return (
-                    <Link key={l.id} to={'/s/lo-trinh/' + l.id} className="card click" data-testid={'lesson-' + l.id}>
-                      <div className="row">
-                        <span className="tiny">Bài {k + 1} · khoảng {l.minutes} phút</span>
-                        {last && <span className="badge good">✓ Đã học · {last.correct}/{last.total}</span>}
-                      </div>
-                      <h3 style={{ marginTop: 6 }}>{l.title}</h3>
-                      <p className="small muted">{l.goal}</p>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        );
-      })}
-    </>
-  );
-}

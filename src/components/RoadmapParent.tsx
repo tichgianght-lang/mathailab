@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PLAN, TECH_STAGES, authoredWeeks, weeksOf, type RmLesson } from '../content/roadmap';
+import { PLAN, authoredWeeks, weeksOf } from '../content/roadmap';
 import { reasonLabel, type Student } from '../lib/model';
 import { byLesson, listRoadmapProgress, setRoadmapWeek, type RmProgress } from '../lib/roadmap';
 
@@ -104,64 +104,48 @@ export function RoadmapResults({ s, onChange }: { s: Student; onChange: () => vo
             <h3>
               Tuần {w.week}: {w.title}
             </h3>
-            <LessonTable lessons={w.lessons} by={by} open={open} setOpen={setOpen} />
-          </div>
-        ))}
-      {TECH_STAGES.filter((st) => st.lessons.length > 0).map((st) => (
-        <div key={st.id} className="card section" data-testid={'tech-results-' + st.id}>
-          <h3>AI &amp; TECHNOLOGY · {st.name}</h3>
-          <p className="tiny">Bài của chặng mở theo "Chặng lập trình" bố mẹ chọn bên dưới.</p>
-          <LessonTable lessons={st.lessons} by={by} open={open} setOpen={setOpen} />
-        </div>
-      ))}
-    </section>
-  );
-}
-
-function LessonTable({ lessons, by, open, setOpen }: { lessons: RmLesson[]; by: Map<string, RmProgress[]>; open: string; setOpen: (v: string) => void }) {
-  const w = { lessons };
-  return (
-    <>
             <table className="t">
-        <thead>
-          <tr>
-            <th>Bài</th>
-            <th>Lần làm</th>
-            <th>Gần nhất</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {w.lessons.map((l) => {
-            const tries = by.get(l.id) ?? [];
-            const last = tries[tries.length - 1];
-            return (
-              <tr key={l.id}>
-                <td>{l.title}</td>
-                <td>{tries.length || '–'}</td>
-                <td>{last ? `${last.correct}/${last.total} · ${fmtDate(last.finishedAt)}` : 'Chưa làm'}</td>
-                <td>
-                  {last && (
-                    <button className="linkish" onClick={() => setOpen(open === l.id ? '' : l.id)}>
-                      {open === l.id ? 'Ẩn' : 'Xem bài làm'}
-                    </button>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      {w.lessons
-        .filter((l) => l.id === open)
-        .map((l) => (
-          <div key={l.id} className="stack" style={{ marginTop: 12 }}>
-            {(by.get(l.id) ?? []).map((p) => (
-              <Attempt key={p.attempt} p={p} openPrompt={l.open} />
-            ))}
+              <thead>
+                <tr>
+                  <th>Bài</th>
+                  <th>Lần làm</th>
+                  <th>Gần nhất</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {w.lessons.map((l) => {
+                  const tries = by.get(l.id) ?? [];
+                  const last = tries[tries.length - 1];
+                  return (
+                    <tr key={l.id}>
+                      <td>{l.title}</td>
+                      <td>{tries.length || '–'}</td>
+                      <td>{last ? `${last.correct}/${last.total} · ${fmtDate(last.finishedAt)}` : 'Chưa làm'}</td>
+                      <td>
+                        {last && (
+                          <button className="linkish" onClick={() => setOpen(open === l.id ? '' : l.id)}>
+                            {open === l.id ? 'Ẩn' : 'Xem bài làm'}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {w.lessons
+              .filter((l) => l.id === open)
+              .map((l) => (
+                <div key={l.id} className="stack" style={{ marginTop: 12 }}>
+                  {(by.get(l.id) ?? []).map((p) => (
+                    <Attempt key={p.attempt} p={p} openPrompt={l.open} />
+                  ))}
+                </div>
+              ))}
           </div>
         ))}
-    </>
+    </section>
   );
 }
 

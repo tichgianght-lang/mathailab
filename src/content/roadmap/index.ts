@@ -6,7 +6,6 @@ import { rngFrom, type RmItem, type RmLesson, type RmWeek } from './core';
 import { CHAU_WEEKS } from './chau';
 import { HA_WEEKS } from './ha';
 import { TU_WEEKS } from './tu';
-import { UNPLUGGED } from '../tech/unplugged';
 
 export type { RmItem, RmLesson, RmWeek };
 
@@ -64,23 +63,8 @@ export const LAST_WEEK = 12;
 export const weeksOf = (slug: string) => ROADMAP[slug] ?? [];
 export const authoredWeeks = (slug: string) => weeksOf(slug).map((w) => w.week);
 
-/** AI & TECHNOLOGY: bài theo chặng (week = 0). Chặng do bố mẹ chọn trong trang của từng con. */
-export const TECH_STAGES: Array<{ id: 'unplugged' | 'scratch' | 'python'; name: string; lessons: RmLesson[] }> = [
-  { id: 'unplugged', name: 'Chặng 1: Thuật toán không cần máy', lessons: UNPLUGGED },
-  { id: 'scratch', name: 'Chặng 2: Scratch', lessons: [] },
-  { id: 'python', name: 'Chặng 3: Python', lessons: [] },
-];
-export const isTechLesson = (l: RmLesson) => l.week === 0;
-/** Bài công nghệ mở khi chặng của bài ≤ chặng hiện tại của con */
-export function techLessonOpen(lessonId: string, techStage: string | undefined): boolean {
-  const cur = TECH_STAGES.findIndex((s) => s.id === (techStage ?? 'unplugged'));
-  const at = TECH_STAGES.findIndex((s) => s.lessons.some((l) => l.id === lessonId));
-  return at >= 0 && at <= Math.max(0, cur);
-}
-
 export function findLesson(slug: string, id: string): RmLesson | undefined {
   for (const w of weeksOf(slug)) for (const l of w.lessons) if (l.id === id) return l;
-  for (const st of TECH_STAGES) for (const l of st.lessons) if (l.id === id) return l;
   return undefined;
 }
 
