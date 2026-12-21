@@ -1,3 +1,4 @@
+import { TechPanel } from '../components/TechParent';
 import { collection, getDocs } from 'firebase/firestore';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -205,6 +206,7 @@ function Dashboard({ fid }: { fid: string }) {
       )}
 
       {students && students.length > 0 && <RoadmapPanel students={students} onChange={() => load().catch(() => {})} />}
+      {students && students.length > 0 && <TechPanel students={students} onChange={() => load().catch(() => {})} />}
 
       {students && missing.length > 0 && (
         <section className="section">

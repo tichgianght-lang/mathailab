@@ -249,11 +249,13 @@ export function TechPage() {
                   <span className={'badge ' + (i < cur ? 'good' : i === cur ? 'brand' : '')}>{i < cur ? 'Đã vượt qua' : i === cur ? 'Chặng hiện tại' : 'Sắp tới'}</span>
                   <h3 style={{ marginTop: 8 }}>{st.t}</h3>
                   <p className="small muted">{st.d}</p>
-                  {st.id === 'unplugged' && (
+                  {st.id === 'unplugged' && i === cur && s.techOpen && (
                     <Link className="btn sm" to="/s/tech/c1" style={{ marginTop: 6 }}>
                       Vào làm bài
                     </Link>
                   )}
+                  {i === cur && !s.techOpen && <p className="tiny">Bố mẹ sẽ mở chặng này khi con sẵn sàng.</p>}
+                  {i === cur && s.techOpen && st.id !== 'unplugged' && <p className="tiny">Bài của chặng này đang được soạn.</p>}
                 </div>
               );
             })}

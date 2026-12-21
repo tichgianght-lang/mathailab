@@ -57,7 +57,7 @@ export function RoadmapOpener({ s, onChange, compact }: { s: Student; onChange: 
           </>
         )}
       </div>
-      {!nextWeek && <p className="tiny">Đã mở hết các tuần đã soạn ({weeks.join(', ')}). Tuần sau đang được soạn.</p>}
+      {!nextWeek && <p className="tiny">Đã mở hết cả lộ trình (tuần {weeks.join(', ')}).</p>}
       {err && <p className="err">{err}</p>}
     </div>
   );
@@ -69,7 +69,7 @@ export function RoadmapPanel({ students, onChange }: { students: Student[]; onCh
     <section className="section" data-testid="roadmap-panel">
       <h2>📘 Lộ trình Toán 12 tuần</h2>
       <p className="small muted">
-        Bài học hằng ngày theo lộ trình đã lập (báo cáo giai đoạn 1). Bố mẹ mở từng tuần cho từng con; con thấy bài ở cột MY DAILY LEARNING. Đã soạn xong tuần 2, 3, 4 cho cả ba con. Kết quả từng bài xem trong trang của từng con.
+        Bài học hằng ngày theo lộ trình đã lập (báo cáo giai đoạn 1). Bố mẹ mở từng tuần cho từng con; con thấy bài ở cột MY DAILY LEARNING. Đã soạn đủ tuần 2–4 và 6–12 cho cả ba con (tuần 5 nghỉ Tết). Kết quả từng bài xem trong trang của từng con.
       </p>
       <div className="grid g3">
         {students.map((s) => (

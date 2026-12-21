@@ -71,6 +71,17 @@ function TechC1({ s }: { s: Student }) {
     }
   };
 
+  if (!s.techOpen)
+    return (
+      <div className="card section stack">
+        <h2>Chặng 1 chưa mở</h2>
+        <p className="muted">Bố mẹ mở phần AI &amp; TECHNOLOGY cho con trong Parent Dashboard rồi con quay lại nhé.</p>
+        <Link className="btn ghost sm" to="/s/tech" style={{ alignSelf: 'start' }}>
+          ← AI &amp; TECHNOLOGY
+        </Link>
+      </div>
+    );
+
   if (play) {
     const props = { s, big, lv: play.lv, attempt: play.attempt, onDone: (m: number) => finish(play.game, play.lv, m), onExit: () => setPlay(null) };
     return play.game === 'robot' ? <RobotGame {...props} /> : play.game === 'debug' ? <DebugGame {...props} /> : <SortGame {...props} />;

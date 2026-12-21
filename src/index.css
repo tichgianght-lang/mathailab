@@ -200,3 +200,4 @@ body:has(.kid-cols) .top { max-width: 1560px; }
 
 /* AI Chặng 1 */
 .prog { min-height: 44px; padding: 10px 12px; border-radius: 12px; background: #f4f3ff; border: 1px solid #d9d4ff; font-size: 22px; letter-spacing: 2px; word-break: break-word; }
+.update-banner { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 60; background: #1d2b53; color: #fff; padding: 10px 14px; border-radius: 14px; display: flex; gap: 10px; align-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.25); font-size: 14px; }

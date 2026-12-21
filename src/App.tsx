@@ -1,5 +1,6 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth';
+import { UpdateBanner } from './components/UpdateBanner';
 import Home from './pages/Home';
 import { ParentHome, ParentStudent } from './pages/Parent';
 import { ControlCenterPage } from './pages/ControlCenter';
@@ -19,6 +20,7 @@ function StudentOnly({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <AuthProvider>
+      <UpdateBanner />
       <HashRouter>
         <Routes>
           <Route path="/" element={<Home />} />
