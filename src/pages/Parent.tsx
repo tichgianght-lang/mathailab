@@ -269,7 +269,7 @@ function QuickEntry({ students, onDone }: { students: Student[]; onDone: () => v
     <div className="card stack">
       <h3>Vào không cần mật khẩu trên máy này</h3>
       <p className="small muted">
-        Nhập mật khẩu của con một lần, máy sẽ nhớ và con chỉ cần bấm vào thẻ của mình. Lưu ý: trên máy dùng chung, ai bấm thẻ nào cũng vào được hồ sơ đó.
+        Đang bật sẵn: con gõ đúng mật khẩu một lần trên máy này, từ lần sau chỉ cần bấm vào thẻ của mình là vào. Bố mẹ cũng có thể nhập mật khẩu của con ở đây để bật ngay. Lưu ý: trên máy dùng chung, ai bấm thẻ nào cũng vào được hồ sơ đó.
       </p>
       {students.map((s) => {
         const on = !!dev.find((d) => d.slug === s.slug)?.pw;
@@ -279,7 +279,7 @@ function QuickEntry({ students, onDone }: { students: Student[]; onDone: () => v
             {on ? (
               <>
                 <span className="badge good">Đang bật</span>
-                <button className="btn ghost sm" onClick={() => (rememberPassword(s.slug, undefined), onDone())}>
+                <button className="btn ghost sm" onClick={() => (rememberPassword(s.slug, undefined, true), onDone())}>
                   Tắt
                 </button>
               </>

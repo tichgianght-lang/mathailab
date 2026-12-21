@@ -26,6 +26,8 @@ export interface DeviceProfile {
   loginEmail: string;
   /** Mật khẩu nhớ trên máy để con vào không cần gõ (bố mẹ bật trong Parent Dashboard) */
   pw?: string;
+  /** Bố mẹ đã tắt "vào không cần mật khẩu" cho con này trên máy này */
+  noRemember?: boolean;
 }
 const DEVICE_KEY = 'minhailab-device-v1';
 export function getDeviceProfiles(): DeviceProfile[] {
@@ -38,8 +40,9 @@ export function getDeviceProfiles(): DeviceProfile[] {
 export function setDeviceProfiles(list: DeviceProfile[]) {
   localStorage.setItem(DEVICE_KEY, JSON.stringify(list));
 }
-export function rememberPassword(slug: string, pw: string | undefined) {
-  setDeviceProfiles(getDeviceProfiles().map((d) => (d.slug === slug ? { ...d, pw } : d)));
+/** Nhớ mật khẩu của con trên máy này (bật vào không cần mật khẩu). pw undefined + off: bố mẹ tắt hẳn */
+export function rememberPassword(slug: string, pw: string | undefined, off = false) {
+  setDeviceProfiles(getDeviceProfiles().map((d) => (d.slug === slug ? { ...d, pw, noRemember: off || undefined } : d)));
 }
 export const toDeviceProfile = (s: Student): DeviceProfile => ({
   id: s.id,

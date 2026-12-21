@@ -23,8 +23,9 @@ export default function StudentLogin() {
       await logout();
       await emailLogin(dev.loginEmail, password);
       localStorage.setItem(CURRENT_KEY, dev.id);
-      // Đã bật "vào không cần mật khẩu" thì giữ; nếu mật khẩu nhớ bị đổi thì cập nhật
-      if (dev.pw && dev.pw !== password) rememberPassword(dev.slug, password);
+      // Vào không cần mật khẩu: con gõ đúng một lần trên máy này thì máy nhớ, lần sau bấm thẻ là vào
+      // (trừ khi bố mẹ đã tắt cho con này trên máy này)
+      if (!dev.noRemember && dev.pw !== password) rememberPassword(dev.slug, password);
       nav('/s');
     } catch (e) {
       const code = (e as { code?: string }).code || '';

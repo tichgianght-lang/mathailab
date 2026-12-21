@@ -56,6 +56,7 @@ export default function Home() {
                   <div className="name">{c.displayName.toUpperCase()}</div>
                   <div className="grade">GRADE {c.grade}</div>
                   {!c.dev && <div className="tiny">Bố mẹ cần thiết lập máy này</div>}
+                  {c.dev?.pw && <div className="tiny">Bấm là vào, không cần mật khẩu</div>}
                 </div>
               </button>
             ))}
