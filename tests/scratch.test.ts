@@ -88,3 +88,36 @@ describe('Scratch: các câu gỡ lỗi luôn thật sự có lỗi', () => {
           if (it.prompt.includes('sửa số lần lặp')) expect(it.answer as number).toBeGreaterThan(3);
   });
 });
+
+describe('Scratch: không có khối lạ chưa giải thích', () => {
+  it('mọi kịch bản trong câu hỏi đều kèm giải nghĩa các khối (trừ câu hỏi màu nhóm khối)', () => {
+    for (const [slug, ls] of Object.entries(SCRATCH))
+      for (const l of ls)
+        for (let a = 0; a < 50; a++)
+          for (const it of lessonItems(slug, l, a)) {
+            if (!it.figure || /nhóm khối nào/.test(it.prompt)) continue;
+            if (it.figure.includes('hướng về')) expect(it.figure, it.prompt).toMatch(/quay mặt nhân vật/);
+            if (it.figure.includes('đặt x thành')) expect(it.figure).toMatch(/vị trí ngang/);
+            if (it.figure.includes('lặp lại')) expect(it.figure).toMatch(/các khối nằm bên trong/);
+          }
+    for (const k of ['tu', 'ha', 'chau'] as const) {
+      expect(SCRATCH[k][1].theoryFigure).toMatch(/180 \(xuống\)/);
+      expect(SCRATCH[k][0].theoryFigure).toMatch(/Sự kiện/);
+    }
+  });
+});
+
+describe('Scratch: hướng dẫn và lời giải từng bước', () => {
+  it('mọi câu chấm điểm có hướng dẫn; lời giải các câu kịch bản có từng bước', () => {
+    for (const [slug, ls] of Object.entries(SCRATCH))
+      for (const l of ls)
+        for (let a = 0; a < 100; a++)
+          for (const it of lessonItems(slug, l, a)) {
+            if (it.kind === 'open') continue;
+            expect(it.hint, `${l.id}: ${it.prompt}`).toBeTruthy();
+            expect(it.hint!).not.toMatch(/undefined|NaN/);
+            if (it.figure && !/nhóm khối nào/.test(it.prompt)) expect(it.explain, it.prompt).toMatch(/\*\*(Bước 1|Vậy)/);
+            expect(it.explain).not.toMatch(/: \.|""/);
+          }
+  });
+});

@@ -30,6 +30,8 @@ export interface RmItem {
   explain: string;
   /** Câu thử thách thêm */
   star?: boolean;
+  /** Hướng dẫn từng bước khi con chưa hiểu (không lộ đáp án) */
+  hint?: string;
 }
 
 export interface RmLesson {
@@ -39,6 +41,8 @@ export interface RmLesson {
   goal: string;
   minutes: number;
   theory: string;
+  /** Hình minh họa cho phần học (HTML), hiện ngay dưới lý thuyết */
+  theoryFigure?: string;
   example: { problem: string; solution: string; figure?: string };
   items: (r: Rng) => RmItem[];
   /** Câu mở cuối bài: cách thứ hai, giải thích, tự tạo đề */

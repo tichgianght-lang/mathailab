@@ -227,9 +227,11 @@ function Attempt({ p, openPrompt }: { p: RmProgress; openPrompt: string }) {
                 {a.answer ? ` · đáp án: ${a.answer}` : ''}
                 {a.tries > 1 && a.correct !== null ? ` · ${a.tries} lần thử` : ''}
                 {a.reason ? ` · lý do: ${reasonLabel(a.reason)}` : ''}
+                {a.hinted ? ' · đã xem hướng dẫn' : ''}
               </span>
             )}
             {a.correct === true && a.tries > 1 && <span className="tiny"> (đúng ở lần thử thứ 2)</span>}
+            {a.correct === true && a.hinted && <span className="tiny"> (có xem hướng dẫn)</span>}
           </li>
         ))}
       </ul>

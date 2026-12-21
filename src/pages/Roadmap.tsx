@@ -166,6 +166,7 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
   const [fb, setFb] = useState<'' | 'right' | 'retry' | 'shown' | 'open'>('');
   const [askReason, setAskReason] = useState(false);
   const [showEx, setShowEx] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   const [saving, setSaving] = useState<'' | 'saving' | 'done' | 'error'>('');
   const [result, setResult] = useState<RmProgress | null>(null);
 
@@ -176,7 +177,7 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
   const it = items[d.idx];
 
   const record = (a: Omit<RmAnswer, 'i' | 'prompt' | 'kind' | 'star' | 'answer'>) => {
-    const full: RmAnswer = { i: d.idx, prompt: it.prompt, kind: it.kind, star: !!it.star, answer: it.answer === undefined ? '' : String(it.answer), ...a };
+    const full: RmAnswer = { i: d.idx, prompt: it.prompt, kind: it.kind, star: !!it.star, answer: it.answer === undefined ? '' : String(it.answer), ...(showHint ? { hinted: true } : {}), ...a };
     save({ ...d, answers: [...d.answers.filter((x) => x.i !== d.idx), full] });
   };
 
@@ -209,6 +210,7 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
     setVal('');
     setTries(0);
     setFb('');
+    setShowHint(false);
     if (d.idx + 1 < items.length) save({ ...d, idx: d.idx + 1 });
     else save({ ...d, step: 'open' });
   };
@@ -287,6 +289,7 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
         <div className="card">
           <h3>Con cùng học</h3>
           <Rich text={lesson.theory} />
+          {lesson.theoryFigure && <div className="figure" style={{ overflowX: 'auto' }} dangerouslySetInnerHTML={{ __html: lesson.theoryFigure }} />}
         </div>
         <div className="card" style={{ background: '#fbfcff' }}>
           <h3>Ví dụ</h3>
@@ -372,7 +375,13 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
         )}
         {it.kind === 'open' && <textarea value={val} rows={4} disabled={fb === 'open'} onChange={(e) => setVal(e.target.value)} placeholder="Con viết câu trả lời ở đây." />}
 
-        {fb === 'retry' && <p className="note" style={{ marginTop: 12 }}>Chưa đúng. Con đọc lại đề và thử thêm một lần nữa nhé.</p>}
+        {showHint && it.hint && (
+          <div className="note" style={{ marginTop: 12, background: '#f0f7ff', borderColor: '#cfe2ff' }} data-testid="hint-box">
+            <b>💡 Hướng dẫn</b>
+            <Rich text={it.hint} />
+          </div>
+        )}
+        {fb === 'retry' && <p className="note" style={{ marginTop: 12 }}>Chưa đúng. Con đọc lại đề và thử thêm một lần nữa nhé.{it.hint && !showHint ? ' Con có thể bấm "Xem hướng dẫn".' : ''}</p>}
         {(fb === 'right' || fb === 'shown' || fb === 'open') && (
           <div className="note" style={{ marginTop: 12 }} data-testid="feedback">
             {fb === 'right' && <span className="badge good">Đúng rồi!</span>}
@@ -382,7 +391,9 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
                 {it.answer !== undefined ? ` · Đáp án: ${it.answer}${it.unit ? ' ' + it.unit : ''}` : ''}
               </span>
             )}
-            {fb === 'open' && <span className="badge">Bố mẹ sẽ đọc cùng con</span>} <Rich text={it.explain} />
+            {fb === 'open' && <span className="badge">Bố mẹ sẽ đọc cùng con</span>}
+            {fb !== 'open' && it.explain.includes('\n') && <div className="tiny" style={{ marginTop: 8 }}><b>Lời giải từng bước</b></div>}
+            <Rich text={it.explain} />
           </div>
         )}
 
@@ -405,6 +416,11 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
               <button className="btn" disabled={it.kind !== 'open' && !val.trim()} onClick={check} data-testid="check">
                 {it.kind === 'open' ? 'Xong' : 'Kiểm tra'}
               </button>
+              {it.hint && !showHint && (
+                <button className="btn soft sm" onClick={() => setShowHint(true)} data-testid="hint">
+                  💡 Con chưa hiểu? Xem hướng dẫn
+                </button>
+              )}
               {!askReason && (
                 <button className="btn ghost sm" onClick={() => setAskReason(true)}>
                   Con chưa làm được

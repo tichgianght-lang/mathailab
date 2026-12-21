@@ -16,6 +16,8 @@ export interface RmAnswer {
   reason?: string;
   answer?: string;
   star?: boolean;
+  /** Con đã mở hướng dẫn trước khi trả lời */
+  hinted?: boolean;
 }
 
 /** Bài làm một bài học theo lộ trình: students/{sid}/progress/rm_{lessonId}_{attempt} */
