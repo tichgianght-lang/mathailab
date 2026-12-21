@@ -9,6 +9,7 @@ import { LessonRunPage, RoadmapPage } from './pages/Roadmap';
 import { ChallengePage, MathPage, StudentHub, TechPage, UmsPage } from './pages/StudentArea';
 import StudentLogin from './pages/StudentLogin';
 import TechC1Page from './pages/TechC1';
+import TechC2Page from './pages/TechC2';
 import UmsRun from './pages/UmsRun';
 
 function StudentOnly({ children }: { children: React.ReactNode }) {
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/s/lo-trinh/:lessonId" element={<StudentOnly><LessonRunPage /></StudentOnly>} />
           <Route path="/s/tech" element={<StudentOnly><TechPage /></StudentOnly>} />
           <Route path="/s/tech/c1" element={<StudentOnly><TechC1Page /></StudentOnly>} />
+          <Route path="/s/tech/c2" element={<StudentOnly><TechC2Page /></StudentOnly>} />
           <Route path="/s/challenge" element={<StudentOnly><ChallengePage /></StudentOnly>} />
           <Route path="/s/ums" element={<StudentOnly><UmsPage /></StudentOnly>} />
           <Route path="/s/ums/:weekId/:sessionId" element={<StudentOnly><UmsRun /></StudentOnly>} />

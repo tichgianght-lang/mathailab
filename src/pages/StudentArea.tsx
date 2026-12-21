@@ -255,7 +255,12 @@ export function TechPage() {
                     </Link>
                   )}
                   {i === cur && !s.techOpen && <p className="tiny">Bố mẹ sẽ mở chặng này khi con sẵn sàng.</p>}
-                  {i === cur && s.techOpen && st.id !== 'unplugged' && <p className="tiny">Bài của chặng này đang được soạn.</p>}
+                  {st.id === 'scratch' && i <= cur && s.techOpen && (
+                    <Link className="btn sm" to="/s/tech/c2" style={{ marginTop: 6 }} data-testid="tech-c2">
+                      {i === cur ? 'Vào làm bài' : 'Xem lại bài'}
+                    </Link>
+                  )}
+                  {i === cur && s.techOpen && st.id === 'python' && <p className="tiny">Bài của chặng này đang được soạn.</p>}
                 </div>
               );
             })}

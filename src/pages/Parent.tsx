@@ -29,7 +29,7 @@ import { SEED_PROFILES, reasonLabel, type AssessmentPart, type SessionLog, type 
 import { TESTS, findQuestion, suggestLevels } from '../lib/placement';
 import { kindLabel, type Exam } from '../lib/calendar';
 import { fmtVn } from '../lib/tasks';
-import { RoadmapPanel, RoadmapResults } from '../components/RoadmapParent';
+import { RoadmapPanel, RoadmapResults, ScratchResults } from '../components/RoadmapParent';
 
 /** Ô đăng nhập email cho tài khoản kiểm thử: chỉ hiện khi địa chỉ có ?test=1 */
 const TEST_LOGIN = typeof location !== 'undefined' && new URLSearchParams(location.search).has('test');
@@ -452,6 +452,7 @@ function StudentDetail() {
       {saved && <p className="note">{saved}</p>}
 
       <RoadmapResults s={s} onChange={() => load()} />
+      <ScratchResults s={s} />
 
       <div className="grid g2 section">
         <div className="card">

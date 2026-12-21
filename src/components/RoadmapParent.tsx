@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PLAN, authoredWeeks, weeksOf } from '../content/roadmap';
+import { scratchLessons, scratchOpen } from '../content/tech2/scratch';
 import { reasonLabel, type Student } from '../lib/model';
 import { byLesson, listRoadmapProgress, setRoadmapWeek, type RmProgress } from '../lib/roadmap';
 
@@ -145,6 +146,64 @@ export function RoadmapResults({ s, onChange }: { s: Student; onChange: () => vo
               ))}
           </div>
         ))}
+    </section>
+  );
+}
+
+/** Kết quả bài Scratch (AI & TECHNOLOGY Chặng 2) ở trang từng con */
+export function ScratchResults({ s }: { s: Student }) {
+  const [list, setList] = useState<RmProgress[] | null>(null);
+  const [open, setOpen] = useState('');
+  useEffect(() => {
+    listRoadmapProgress(s.id).then(setList).catch(() => setList([]));
+  }, [s.id]);
+  const by = byLesson(list ?? []);
+  const lessons = scratchLessons(s.slug);
+  if (!scratchOpen(s) && !lessons.some((l) => by.has(l.id))) return null;
+  return (
+    <section className="section" data-testid="scratch-results">
+      <h2>🧩 AI &amp; TECHNOLOGY · Scratch</h2>
+      <div className="card">
+        <table className="t">
+          <thead>
+            <tr>
+              <th>Bài</th>
+              <th>Lần làm</th>
+              <th>Gần nhất</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {lessons.map((l) => {
+              const tries = by.get(l.id) ?? [];
+              const last = tries[tries.length - 1];
+              return (
+                <tr key={l.id}>
+                  <td>{l.title}</td>
+                  <td>{tries.length || '–'}</td>
+                  <td>{last ? `${last.correct}/${last.total} · ${fmtDate(last.finishedAt)}` : 'Chưa làm'}</td>
+                  <td>
+                    {last && (
+                      <button className="linkish" onClick={() => setOpen(open === l.id ? '' : l.id)}>
+                        {open === l.id ? 'Ẩn' : 'Xem bài làm'}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {lessons
+          .filter((l) => l.id === open)
+          .map((l) => (
+            <div key={l.id} className="stack" style={{ marginTop: 12 }}>
+              {(by.get(l.id) ?? []).map((p) => (
+                <Attempt key={p.attempt} p={p} openPrompt={l.open} />
+              ))}
+            </div>
+          ))}
+      </div>
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { FIRST_WEEK, LAST_WEEK, PLAN, checkItem, findLesson, lessonItems, openLe
 import { REASONS, reasonLabel, type Student } from '../lib/model';
 import { byLesson, listRoadmapProgress, submitRoadmapLesson, type RmAnswer, type RmProgress } from '../lib/roadmap';
 import { StudentShell } from './StudentArea';
+import { isScratchLesson, scratchOpen } from '../content/tech2/scratch';
 import { Rich } from './UmsRun';
 
 export function useRoadmapProgress(sid?: string) {
@@ -140,7 +141,7 @@ const maxTries = (it: RmItem) => (it.kind === 'mc' && (it.options?.length ?? 0) 
 function LessonRun({ s }: { s: Student }) {
   const { lessonId = '' } = useParams();
   const lesson = findLesson(s.slug, lessonId);
-  const opened = !!lesson && !!s.roadmapWeek && lesson.week <= s.roadmapWeek;
+  const opened = !!lesson && (isScratchLesson(lesson.id) ? scratchOpen(s) : !!s.roadmapWeek && lesson.week <= s.roadmapWeek);
   const progress = useRoadmapProgress(s.id);
   if (!lesson) return <p className="muted">Không tìm thấy bài học.</p>;
   if (!opened) return <p className="muted">Bài này chưa được bố mẹ mở.</p>;
@@ -151,6 +152,9 @@ function LessonRun({ s }: { s: Student }) {
 
 function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneBefore: number }) {
   const nav = useNavigate();
+  const sc = isScratchLesson(lesson.id);
+  const tag = sc ? 'AI & TECHNOLOGY · Scratch' : `Tuần ${lesson.week}`;
+  const backTo = sc ? '/s/tech/c2' : '/s/lo-trinh';
   const [d, setD] = useState<Draft>(() => {
     const old = loadDraft(s.id, lesson.id);
     // Mở lại bài làm dở: cho con xem lại phần học, nút "Làm tiếp" đưa về đúng câu đang làm
@@ -245,8 +249,8 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
         </p>
         {wrong.length > 0 && <p className="small">Những câu chưa đúng, con đọc lại lời giải rồi kể cho bố mẹ nghe cách làm nhé.</p>}
         <div className="row" style={{ justifyContent: 'center' }}>
-          <Link className="btn" to="/s/lo-trinh">
-            Về lộ trình
+          <Link className="btn" to={backTo}>
+            {sc ? 'Về các bài Scratch' : 'Về lộ trình'}
           </Link>
           <button
             className="btn ghost"
@@ -268,7 +272,7 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
 
   const header = (
     <div>
-      <span className="badge brand">Tuần {lesson.week}</span> <span className="tiny">Khoảng {lesson.minutes} phút{d.attempt > 0 ? ` · lần làm thứ ${d.attempt + 1}` : ''}</span>
+      <span className="badge brand">{tag}</span> <span className="tiny">Khoảng {lesson.minutes} phút{d.attempt > 0 ? ` · lần làm thứ ${d.attempt + 1}` : ''}</span>
       <h1 style={{ marginTop: 8 }}>{lesson.title}</h1>
       <p className="muted">
         <b>Mục tiêu:</b> {lesson.goal}
@@ -325,7 +329,7 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
     <div className="q stack">
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <span className="tiny">
-          Tuần {lesson.week} · {lesson.title}
+          {tag} · {lesson.title}
         </span>
         <button className="btn ghost sm" onClick={() => save({ ...d, step: 'learn' })}>
           Xem lại phần học

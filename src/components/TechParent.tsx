@@ -17,7 +17,7 @@ export function TechPanel({ students, onChange }: { students: Student[]; onChang
     <section className="section" data-testid="tech-panel">
       <h2>🤖 AI &amp; TECHNOLOGY</h2>
       <p className="small muted">
-        Bố mẹ mở cho từng con vào làm bài chặng hiện tại. Chặng 1 có 3 trò chơi (rô-bốt tìm đường, thám tử gỡ lỗi, máy phân loại), mỗi trò 3 mức. Chặng 2 và 3 đang soạn.
+        Bố mẹ mở cho từng con vào làm bài chặng hiện tại. Chặng 1 có 3 trò chơi (rô-bốt tìm đường, thám tử gỡ lỗi, máy phân loại), mỗi trò 3 mức. Chặng 2 (Scratch) có 6 bài riêng cho từng con, kết quả xem ở trang từng con. Chặng 3 đang soạn.
       </p>
       <div className="grid g3">
         {students.map((s) => (

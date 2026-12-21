@@ -6,6 +6,7 @@ import { rngFrom, type RmItem, type RmLesson, type RmWeek } from './core';
 import { CHAU_WEEKS } from './chau';
 import { HA_WEEKS } from './ha';
 import { TU_WEEKS } from './tu';
+import { scratchLessons } from '../tech2/scratch';
 
 export type { RmItem, RmLesson, RmWeek };
 
@@ -65,7 +66,8 @@ export const authoredWeeks = (slug: string) => weeksOf(slug).map((w) => w.week);
 
 export function findLesson(slug: string, id: string): RmLesson | undefined {
   for (const w of weeksOf(slug)) for (const l of w.lessons) if (l.id === id) return l;
-  return undefined;
+  // Bài Scratch (AI & TECHNOLOGY Chặng 2) dùng chung trình làm bài, week = 0
+  return scratchLessons(slug).find((l) => l.id === id);
 }
 
 /** Các bài đã mở cho con: mọi tuần đã soạn có số tuần ≤ tuần bố mẹ mở */
