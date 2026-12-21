@@ -56,6 +56,16 @@ describe('Phụ huynh', () => {
     await assertSucceeds(updateDoc(doc(as(FID), 'students', `${FID}_tu`), { levels: { 1: 3 } }));
     await assertFails(updateDoc(doc(as(FID), 'students', `${FID}_tu`), { authUid: 'hacker' }));
   });
+  it('cấp lại tài khoản cho con: đổi authUid kèm tên đăng nhập nội bộ mới của đúng con', async () => {
+    const ref = (db: ReturnType<typeof as>) => doc(db, 'students', `${FID}_tu`);
+    await assertFails(updateDoc(ref(as(FID)), { authUid: 'uidTu2', loginEmail: 'ha.abc.r1@students.minhailab.example' }));
+    await assertFails(updateDoc(ref(as(FID)), { authUid: 'uidTu2', loginEmail: 'tu.abc.r1@gmail.com' }));
+    await assertFails(updateDoc(ref(as(OTHER)), { authUid: 'uidTu2', loginEmail: 'tu.abc.r1@students.minhailab.example' }));
+    await assertFails(updateDoc(ref(as('uidTu')), { authUid: 'uidTu2', loginEmail: 'tu.abc.r1@students.minhailab.example' }));
+    await assertSucceeds(updateDoc(ref(as(FID)), { authUid: 'uidTu2', loginEmail: 'tu.parenta.r1x@students.minhailab.example' }));
+    await assertSucceeds(getDoc(ref(as('uidTu2'))));
+    await assertFails(getDoc(ref(as('uidTu'))));
+  });
   it('tạo hồ sơ con chỉ trong gia đình mình', async () => {
     await assertSucceeds(setDoc(doc(as(FID), 'students', `${FID}_new`), student('new', 'uidNew')));
     await assertFails(setDoc(doc(as(OTHER), 'students', `${FID}_x`), student('x', 'uidX')));

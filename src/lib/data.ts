@@ -113,6 +113,24 @@ export async function checkStudentPassword(email: string, pw: string) {
   await signOut(a);
 }
 
+/**
+ * Cấp lại tài khoản cho con (con quên mật khẩu, hoặc tài khoản bị xóa trong Firebase):
+ * tạo tài khoản đăng nhập mới với mật khẩu bố mẹ đặt, nối vào hồ sơ học tập cũ (giữ nguyên bài làm, XP).
+ * Tài khoản cũ không dùng nữa (bố mẹ có thể xóa trong Firebase console nếu muốn).
+ */
+export async function reissueStudentAccount(s: Student, password: string): Promise<Student> {
+  const base = loginEmailFor(s.familyId, s.slug);
+  const email = base.replace('@', '.r' + Date.now().toString(36) + '@');
+  const a = creatorAuth();
+  const uid = (await createUserWithEmailAndPassword(a, email, password)).user.uid;
+  await signOut(a);
+  await updateDoc(doc(db, 'students', s.id), { authUid: uid, loginEmail: email });
+  const next = { ...s, authUid: uid, loginEmail: email };
+  // Máy này: cập nhật tên đăng nhập mới và nhớ mật khẩu để con vào không cần gõ
+  setDeviceProfiles(getDeviceProfiles().map((d) => (d.slug === s.slug ? { ...toDeviceProfile(next), pw: password } : d)));
+  return next;
+}
+
 /** Đổi mật khẩu của con: cần mật khẩu cũ (Firebase không cho đổi hộ khi không có máy chủ quản trị) */
 export async function changeStudentPassword(email: string, oldPw: string, newPw: string) {
   const a = creatorAuth();

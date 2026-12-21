@@ -16,6 +16,7 @@ import {
   listStudents,
   rememberPassword,
   checkStudentPassword,
+  reissueStudentAccount,
   reviewAssessment,
   setDeviceProfiles,
   toDeviceProfile,
@@ -241,6 +242,7 @@ function Dashboard({ fid }: { fid: string }) {
             {deviceOk && <QuickEntry students={students} onDone={() => (setMsg(''), load())} />}
           </div>
           <div className="grid g2" style={{ marginTop: 16 }}>
+            <Reissue students={students} onDone={() => (setMsg(''), load())} />
             <div className="card stack">
               <h3>Sao lưu dữ liệu</h3>
               <p className="small muted">Tải toàn bộ hồ sơ, bài đánh giá và buổi học của cả ba con về máy (file JSON).</p>
@@ -309,6 +311,57 @@ function QuickEntry({ students, onDone }: { students: Student[]; onDone: () => v
       >
         Lưu
       </button>
+    </div>
+  );
+}
+
+/** Cấp lại tài khoản khi con quên mật khẩu hoặc tài khoản bị xóa: hồ sơ học tập giữ nguyên */
+function Reissue({ students, onDone }: { students: Student[]; onDone: () => void }) {
+  const [slug, setSlug] = useState('');
+  const [pw, setPw] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const s = students.find((x) => x.slug === slug);
+  return (
+    <div className="card stack" data-testid="reissue">
+      <h3>Con quên mật khẩu? Cấp lại tài khoản</h3>
+      <p className="small muted">
+        Bố mẹ đặt mật khẩu mới, app tạo tài khoản đăng nhập mới và nối vào hồ sơ cũ: bài làm, XP, nhiệm vụ của con vẫn giữ nguyên. Máy này nhớ luôn mật khẩu mới nên con vào không cần gõ. Máy khác: bố mẹ bấm “Đã thiết lập, cập nhật lại” rồi nhập mật khẩu mới ở ô “Vào không cần mật khẩu”.
+      </p>
+      <div className="row">
+        <select value={slug} onChange={(e) => (setSlug(e.target.value), setMsg(''))} aria-label="Chọn con">
+          <option value="">Chọn con…</option>
+          {students.map((x) => (
+            <option key={x.slug} value={x.slug}>
+              {x.displayName}
+            </option>
+          ))}
+        </select>
+        <input type="text" placeholder="Mật khẩu mới (≥ 6 ký tự)" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="off" style={{ flex: 1, minWidth: 140 }} />
+      </div>
+      <button
+        className="btn sm"
+        disabled={busy || !s || pw.length < 6}
+        onClick={async () => {
+          if (!s) return;
+          setBusy(true);
+          setMsg('');
+          try {
+            await reissueStudentAccount(s, pw);
+            setMsg(`Đã cấp lại tài khoản cho ${s.displayName}. Bố mẹ ghi lại mật khẩu mới nhé.`);
+            setPw('');
+            onDone();
+          } catch (x) {
+            const code = (x as { code?: string }).code || String(x);
+            setMsg('Chưa cấp lại được (' + code + ').' + (code.includes('permission') ? ' Bố mẹ cần dán quy tắc bảo mật mới vào Firebase rồi thử lại.' : ''));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? 'Đang cấp lại…' : 'Cấp lại tài khoản'}
+      </button>
+      {msg && <p className="small">{msg}</p>}
     </div>
   );
 }

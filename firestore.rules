@@ -86,7 +86,10 @@ service cloud.firestore {
       allow update: if signedIn() && (
         (isParent(resource.data.familyId)
           && request.resource.data.familyId == resource.data.familyId
-          && request.resource.data.authUid == resource.data.authUid)
+          && (request.resource.data.authUid == resource.data.authUid
+            // Cấp lại tài khoản cho con: đổi authUid cùng tên đăng nhập nội bộ mới
+            || (request.resource.data.loginEmail != resource.data.loginEmail
+              && request.resource.data.loginEmail.matches('^' + resource.data.slug + '[.][a-z0-9.]+@students[.]minhailab[.]example$'))))
         || (resource.data.authUid == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['xp', 'lastActiveAt', 'badges'])
           && request.resource.data.xp >= resource.data.xp

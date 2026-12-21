@@ -64,8 +64,10 @@ npm run dev:emu              # http://127.0.0.1:5173/mathailab/
 ## Quản trị
 
 - **Thêm máy mới cho con:** bố mẹ mở Parent Dashboard trên máy đó › “Thiết lập máy này”.
-- **Đổi mật khẩu con:** hiện cần mật khẩu cũ. Quên mật khẩu: Firebase console › Authentication › xóa tài khoản của con,
-  rồi tạo lại trong Parent Dashboard (hồ sơ học tập vẫn còn, cần cập nhật `authUid` – sẽ có nút trong bản sau).
+- **Vào không cần mật khẩu:** Parent Dashboard › “Vào không cần mật khẩu trên máy này”: nhập mật khẩu của con một lần, máy nhớ, con chỉ bấm thẻ của mình.
+- **Con quên mật khẩu:** Parent Dashboard › “Cấp lại tài khoản”: bố mẹ đặt mật khẩu mới, app tạo tài khoản đăng nhập mới
+  (`<tên>.<mã>.r<mốc>@students…`) và nối vào hồ sơ cũ (đổi `authUid`, `loginEmail`); bài làm, XP, nhiệm vụ giữ nguyên.
+  Cần quy tắc Firestore mới (cho phép bố mẹ đổi `authUid` kèm tên đăng nhập nội bộ mới đúng con).
 - **Sao lưu:** Parent Dashboard › “Tải file sao lưu” (JSON).
 - **Thêm tuần UMS mới:** thêm file JSON cùng định dạng app lớp 4 cũ vào `src/content/ums/` và khai báo trong `index.ts`.
 
