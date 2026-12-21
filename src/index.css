@@ -197,3 +197,6 @@ body:has(.kid-cols) .top { max-width: 1560px; }
 .dropzone:focus { outline: 2px solid #7c6cf2; }
 .lightbox { position: fixed; inset: 0; background: rgba(10, 14, 40, 0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; z-index: 50; color: #fff; cursor: zoom-out; }
 .lightbox img { max-width: 94vw; max-height: 86vh; border-radius: 8px; background: #fff; }
+
+/* AI Chặng 1 */
+.prog { min-height: 44px; padding: 10px 12px; border-radius: 12px; background: #f4f3ff; border: 1px solid #d9d4ff; font-size: 22px; letter-spacing: 2px; word-break: break-word; }
