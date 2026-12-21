@@ -9,7 +9,7 @@ import type { AssessmentPart, SessionLog, Student } from '../lib/model';
 import { TESTS } from '../lib/placement';
 import { useStudent } from '../lib/useStudent';
 import { KidCalendar, MyDaily, useKidData } from './MyDaily';
-import { RoadmapCard } from './Roadmap';
+import { RoadmapCard, TechLessons } from './Roadmap';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 
@@ -239,7 +239,7 @@ export function TechPage() {
         <>
           <section className="hero">
             <h1>AI &amp; TECHNOLOGY</h1>
-            <p className="muted">Con chuyển chặng khi đã vững chặng trước, không theo lịch cố định và không cần đi cùng tốc độ với ai.</p>
+            <p className="muted">Con chuyển chặng khi đã vững chặng trước, không theo lịch cố định và không cần đi cùng tốc độ với ai. Bấm vào một bài bên dưới để bắt đầu.</p>
           </section>
           <div className="grid g3">
             {STAGES.map((st, i) => {
@@ -260,6 +260,7 @@ export function TechPage() {
               );
             })}
           </div>
+          <TechLessons s={s} />
           <div className="card section">
             <h3>Hiểu về trí tuệ nhân tạo</h3>
             <p className="small muted">AI là gì? Máy “học” từ ví dụ như thế nào? Vì sao AI có lúc trả lời sai? Các buổi AI luôn có bố mẹ ngồi cùng.</p>

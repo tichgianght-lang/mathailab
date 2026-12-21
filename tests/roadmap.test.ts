@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ROADMAP, checkItem, lessonItems, openLessons, parseNum, findLesson } from '../src/content/roadmap';
 import { countWays } from '../src/content/roadmap/ha';
 import { figSquares, figTriangles, rangeErrors } from '../src/content/roadmap/core';
+import { TECH_STAGES, techLessonOpen } from '../src/content/roadmap';
+import { UNPLUGGED, genFails, run, shortest } from '../src/content/tech/unplugged';
 
 describe('Lộ trình: nội dung đã soạn', () => {
   it('mỗi con có tuần 2–4 và 6–12 (tuần 5 nghỉ Tết), Tú/Hà 4 bài/tuần, Châu 3 bài/tuần (≤5 bài luyện)', () => {
@@ -107,5 +109,42 @@ describe('Lộ trình: nội dung đã soạn', () => {
     expect(parseNum('4.400.000')).toBe(4400000);
     expect(parseNum('abc')).toBeNull();
     expect(parseNum('')).toBeNull();
+  });
+});
+
+describe('AI & TECHNOLOGY – Chặng 1', () => {
+  it('6 bài, 300 lần sinh mỗi bài: hợp lệ, không có đề sinh hỏng', () => {
+    expect(UNPLUGGED.length).toBe(6);
+    for (const l of UNPLUGGED)
+      for (let a = 0; a < 300; a++)
+        for (const slug of ['tu', 'ha', 'chau']) {
+          const items = lessonItems(slug, l, a);
+          expect(items.length, l.id).toBeGreaterThanOrEqual(5);
+          for (const it of items) {
+            const where = `${l.id}#${a}: ${it.prompt}`;
+            expect(it.prompt + it.explain, where).not.toMatch(/undefined|NaN/);
+            if (it.kind === 'num') expect(checkItem(it, String(it.answer)), where).toBe(true);
+            if (it.kind === 'mc') {
+              expect(it.options!.length, where).toBeGreaterThanOrEqual(2);
+              expect(new Set(it.options).size, where).toBe(it.options!.length);
+              expect(it.options, where).toContain(it.answer);
+            }
+          }
+        }
+    expect(genFails.n).toBe(0);
+    expect(rangeErrors.n).toBe(0);
+  });
+  it('mô phỏng robot và đường ngắn nhất', () => {
+    expect(run([1, 3], ['→', '→', '↑'])).toEqual([3, 2]);
+    expect(run([0, 0], ['←'])).toBeNull();
+    expect(run([0, 0], ['→'], [[1, 0]])).toBeNull();
+    expect(shortest([0, 4], [2, 3], [])!.length).toBe(3);
+    expect(shortest([0, 0], [2, 0], [[1, 0]])!.length).toBe(4);
+  });
+  it('bài chặng 1 mở theo chặng con đang học', () => {
+    expect(techLessonOpen('tech-u-1', 'unplugged')).toBe(true);
+    expect(techLessonOpen('tech-u-1', undefined)).toBe(true);
+    expect(techLessonOpen('tech-u-1', 'python')).toBe(true);
+    expect(TECH_STAGES[0].lessons.length).toBe(6);
   });
 });
