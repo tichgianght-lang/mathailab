@@ -1,12 +1,17 @@
+import { createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import { arrayRemove, arrayUnion, doc, getDoc, updateDoc } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
-import { db } from '../lib/firebase';
+import { creatorAuth, db } from '../lib/firebase';
+
+const readerEmailFor = (fid: string) => `tong-ket.${fid.slice(0, 10).toLowerCase()}@readers.minhailab.example`;
 
 /** Tài khoản chỉ đọc cho trợ lý tổng kết hằng tháng: families/{fid}.readers (danh sách uid). */
 export function ReaderAccounts({ fid }: { fid: string }) {
   const [list, setList] = useState<string[] | null>(null);
   const [uid, setUid] = useState('');
   const [msg, setMsg] = useState('');
+  const [pw, setPw] = useState('');
+  const [busy, setBusy] = useState(false);
   const load = () =>
     getDoc(doc(db, 'families', fid))
       .then((s) => setList((s.data()?.readers as string[] | undefined) ?? []))
@@ -27,6 +32,24 @@ export function ReaderAccounts({ fid }: { fid: string }) {
     }
   };
   const valid = /^[A-Za-z0-9]{20,40}$/.test(uid.trim());
+  /** Tạo tài khoản đọc ngay trong app (app phụ, không đăng xuất bố mẹ) rồi thêm vào danh sách */
+  const createHere = async () => {
+    setBusy(true);
+    setMsg('');
+    const a = creatorAuth();
+    try {
+      const u = (await createUserWithEmailAndPassword(a, readerEmailFor(fid), pw)).user.uid;
+      await signOut(a);
+      await change('add', u);
+      setPw('');
+      setMsg(`Đã tạo tài khoản đọc: ${readerEmailFor(fid)}. Bố mẹ ghi lại mật khẩu vừa đặt.`);
+    } catch (e) {
+      const code = (e as { code?: string }).code || String(e);
+      setMsg(code === 'auth/email-already-in-use' ? 'Tài khoản đọc đã có rồi. Nếu đã gỡ khỏi danh sách, dán lại User UID của nó ở ô dưới.' : 'Chưa tạo được: ' + code);
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <section className="section" data-testid="reader-accounts">
       <h2>Tài khoản chỉ đọc cho trợ lý tổng kết</h2>
@@ -34,6 +57,17 @@ export function ReaderAccounts({ fid }: { fid: string }) {
         <p className="small muted">
           Trợ lý Claude dùng tài khoản này để đọc kết quả học của ba con mỗi tháng và viết tổng kết. Tài khoản chỉ đọc được dữ liệu của gia đình mình, không sửa hay xóa được gì, không thấy hộp thư và nhật ký thay đổi. Gỡ ra lúc nào cũng được.
         </p>
+        <div className="stack">
+          <b className="small">Cách nhanh: tạo ngay ở đây</b>
+          <div className="small">Tên đăng nhập: <code>{readerEmailFor(fid)}</code></div>
+          <div className="row">
+            <input type="text" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Đặt mật khẩu (≥ 10 ký tự)" autoComplete="off" style={{ maxWidth: 260 }} data-testid="reader-pw" />
+            <button className="btn sm" disabled={busy || pw.length < 10} onClick={createHere}>
+              {busy ? 'Đang tạo…' : 'Tạo tài khoản đọc'}
+            </button>
+          </div>
+        </div>
+        <b className="small">Hoặc tạo trong Firebase console</b>
         <ol className="small">
           <li>Mở Firebase console → dự án ming-lab-dev → Authentication → Users → Add user. Nhập một email riêng (ví dụ tong-ket@…) và mật khẩu mạnh.</li>
           <li>Sao chép User UID của tài khoản vừa tạo, dán vào ô dưới rồi bấm Thêm.</li>
