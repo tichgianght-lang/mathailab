@@ -46,7 +46,7 @@ export async function listRoadmapProgress(sid: string): Promise<RmProgress[]> {
 /** Con nộp bài: lưu bài làm, ghi buổi học (+20 XP), huy hiệu "Bước đầu tiên" nếu chưa có */
 export async function submitRoadmapLesson(sid: string, p: RmProgress, minutes: number, hasFirstBadge: boolean) {
   await setDoc(doc(db, 'students', sid, 'progress', progressId(p.lessonId, p.attempt)), p);
-  await logSession(sid, { at: p.finishedAt, type: 'lesson', title: `Lộ trình tuần ${p.week}: ${p.title}`, minutes, xp: 20 });
+  await logSession(sid, { at: p.finishedAt, type: 'lesson', title: p.week === 0 ? `AI & TECHNOLOGY: ${p.title}` : `Lộ trình tuần ${p.week}: ${p.title}`, minutes, xp: 20 });
   if (!hasFirstBadge) await updateDoc(doc(db, 'students', sid), { badges: arrayUnion('first-step') }).catch(() => {});
 }
 
