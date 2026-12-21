@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { PLAN, authoredWeeks, weeksOf } from '../content/roadmap';
 import { scratchLessons, scratchOpen } from '../content/tech2/scratch';
@@ -163,6 +164,9 @@ export function ScratchResults({ s }: { s: Student }) {
   return (
     <section className="section" data-testid="scratch-results">
       <h2>🧩 AI &amp; TECHNOLOGY · Scratch</h2>
+      <p className="small">
+        📖 <Link to="/huong-dan/scratch">Hướng dẫn cho bố mẹ dạy con Scratch</Link> (6 chủ đề, in được)
+      </p>
       <div className="card">
         <table className="t">
           <thead>

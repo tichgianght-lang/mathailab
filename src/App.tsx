@@ -10,6 +10,7 @@ import { ChallengePage, MathPage, StudentHub, TechPage, UmsPage } from './pages/
 import StudentLogin from './pages/StudentLogin';
 import TechC1Page from './pages/TechC1';
 import TechC2Page from './pages/TechC2';
+import GuideScratchPage from './pages/GuideScratch';
 import UmsRun from './pages/UmsRun';
 
 function StudentOnly({ children }: { children: React.ReactNode }) {
@@ -37,6 +38,8 @@ export default function App() {
           <Route path="/s/ums" element={<StudentOnly><UmsPage /></StudentOnly>} />
           <Route path="/s/ums/:weekId/:sessionId" element={<StudentOnly><UmsRun /></StudentOnly>} />
           <Route path="/s/test/:partId" element={<StudentOnly><PlacementRun /></StudentOnly>} />
+          <Route path="/huong-dan/scratch" element={<GuideScratchPage />} />
+          <Route path="/huong-dan/scratch/:n" element={<GuideScratchPage />} />
           <Route path="/parent" element={<ParentHome />} />
           <Route path="/parent/s/:sid" element={<ParentStudent />} />
           <Route path="/parent/center" element={<ControlCenterPage />} />

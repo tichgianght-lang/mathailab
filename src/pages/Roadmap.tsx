@@ -286,6 +286,12 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
     return (
       <div className="q stack">
         {header}
+        {sc && (
+          <div className="note" data-testid="guide-topic-link">
+            📖 Con đã học chủ đề này trên Scratch thật cùng bố mẹ chưa? Nếu chưa, bố mẹ mở{' '}
+            <Link to={'/huong-dan/scratch/' + lesson.id.split('-').pop()}>Hướng dẫn cho bố mẹ, chủ đề {lesson.id.split('-').pop()}</Link> và làm cùng con trước nhé.
+          </div>
+        )}
         <div className="card">
           <h3>Con cùng học</h3>
           <Rich text={lesson.theory} />

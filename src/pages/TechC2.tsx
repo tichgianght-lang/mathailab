@@ -29,6 +29,13 @@ function ScratchList({ s }: { s: Student }) {
         </p>
       ) : (
         <>
+          <div className="note" style={{ marginBottom: 16 }}>
+            📖 Trước mỗi bài, bố mẹ dạy con 10–15 phút trên Scratch thật theo{' '}
+            <Link to="/huong-dan/scratch" data-testid="guide-link">
+              Hướng dẫn cho bố mẹ
+            </Link>
+            , rồi con mới làm bài.
+          </div>
           <div className="card stack" style={{ marginBottom: 16 }}>
             <div className="small">
               Con đã học <b>{finished}</b>/{lessons.length} bài
