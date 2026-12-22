@@ -6,6 +6,7 @@ import { byLesson, listRoadmapProgress, submitRoadmapLesson, type RmAnswer, type
 import { StudentShell } from './StudentArea';
 import { isScratchLesson, scratchOpen } from '../content/tech2/scratch';
 import { Rich } from './UmsRun';
+import { ShotPicker, Shots } from '../components/ShotPicker';
 
 export function useRoadmapProgress(sid?: string) {
   const [list, setList] = useState<RmProgress[] | null>(null);
@@ -126,6 +127,7 @@ interface Draft {
   answers: RmAnswer[];
   startedAt: number;
   openAnswer: string;
+  shots?: string[];
 }
 const draftKey = (sid: string, lid: string) => `minhailab-rm-${sid}-${lid}`;
 function loadDraft(sid: string, lid: string): Draft | null {
@@ -172,7 +174,11 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
 
   const save = (nd: Draft) => {
     setD(nd);
-    localStorage.setItem(draftKey(s.id, lesson.id), JSON.stringify(nd));
+    try {
+      localStorage.setItem(draftKey(s.id, lesson.id), JSON.stringify(nd));
+    } catch {
+      // Máy hết chỗ lưu nháp (ảnh lớn): vẫn làm tiếp, chỉ không giữ được nháp khi tải lại trang
+    }
   };
   const it = items[d.idx];
 
@@ -230,6 +236,7 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
       total: graded.length,
       answers: [...d.answers].sort((a, b) => a.i - b.i),
       openAnswer: d.openAnswer.trim(),
+      ...(sc && d.shots?.length ? { shots: d.shots } : {}),
     };
     try {
       await submitRoadmapLesson(s.id, p, lesson.minutes, s.badges.includes('first-step'));
@@ -249,6 +256,12 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
         <p className="muted">
           Con làm đúng {result.correct}/{result.total} câu. +20 XP
         </p>
+        {result.shots?.length ? (
+          <div className="stack" style={{ alignItems: 'center' }}>
+            <div className="small">Ảnh con đã nộp, bố mẹ sẽ xem và nhận xét:</div>
+            <Shots shots={result.shots} />
+          </div>
+        ) : null}
         {wrong.length > 0 && <p className="small">Những câu chưa đúng, con đọc lại lời giải rồi kể cho bố mẹ nghe cách làm nhé.</p>}
         <div className="row" style={{ justifyContent: 'center' }}>
           <Link className="btn" to={backTo}>
@@ -325,6 +338,7 @@ function Runner({ s, lesson, doneBefore }: { s: Student; lesson: RmLesson; doneB
           <span className="badge">Câu hỏi mở · không chấm điểm</span>
           <div className="prompt">{lesson.open}</div>
           <textarea value={d.openAnswer} onChange={(e) => save({ ...d, openAnswer: e.target.value })} placeholder="Con viết suy nghĩ của mình ở đây (có thể bỏ qua)." rows={5} data-testid="open-answer" />
+          {sc && <ShotPicker value={d.shots ?? []} onChange={(v) => save({ ...d, shots: v })} />}
           {saving === 'error' && <p className="err">Chưa lưu được bài lên kho chung. Bài làm vẫn được giữ trên máy, con kiểm tra mạng rồi bấm lại nhé.</p>}
           <button className="btn" disabled={saving === 'saving'} onClick={submit} data-testid="submit-lesson">
             {saving === 'saving' ? 'Đang lưu…' : 'Nộp bài'}

@@ -37,7 +37,7 @@ const readAsDataURL = (f: Blob) =>
   });
 
 /** Thu nhỏ ảnh (cạnh dài ≤ 1600px) và nén JPEG đến khi vừa giới hạn */
-export async function compressImage(f: Blob): Promise<string> {
+export async function compressImage(f: Blob, maxLen = MAX_DATA): Promise<string> {
   const url = URL.createObjectURL(f);
   try {
     const img = await new Promise<HTMLImageElement>((ok, bad) => {
@@ -58,7 +58,7 @@ export async function compressImage(f: Blob): Promise<string> {
       g.drawImage(img, 0, 0, c.width, c.height);
       for (const q of [0.82, 0.7, 0.55]) {
         const d = c.toDataURL('image/jpeg', q);
-        if (d.length <= MAX_DATA) return d;
+        if (d.length <= maxLen) return d;
       }
       side = Math.round(side * 0.75);
     }

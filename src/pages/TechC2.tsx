@@ -4,6 +4,7 @@ import type { Student } from '../lib/model';
 import { byLesson } from '../lib/roadmap';
 import { useRoadmapProgress } from './Roadmap';
 import { StudentShell } from './StudentArea';
+import { Shots } from '../components/ShotPicker';
 
 /** AI & TECHNOLOGY · Chặng 2: Scratch — danh sách 6 bài của riêng con */
 export default function TechC2Page() {
@@ -62,6 +63,12 @@ function ScratchList({ s }: { s: Student }) {
                   </div>
                   <h3 style={{ marginTop: 6 }}>{l.title}</h3>
                   <p className="small muted">{l.goal}</p>
+                  {last?.shots?.length ? <Shots shots={last.shots} small /> : null}
+                  {tries.some((p) => p.parentNote) && (
+                    <div className="note small" style={{ marginTop: 8 }} data-testid={'note-' + l.id}>
+                      💬 <b>Bố mẹ nhận xét:</b> {[...tries].reverse().find((p) => p.parentNote)?.parentNote}
+                    </div>
+                  )}
                 </Link>
               );
             })}

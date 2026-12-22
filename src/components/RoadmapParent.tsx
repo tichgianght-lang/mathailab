@@ -2,8 +2,9 @@ import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { PLAN, authoredWeeks, weeksOf } from '../content/roadmap';
 import { scratchLessons, scratchOpen } from '../content/tech2/scratch';
+import { Shots } from './ShotPicker';
 import { reasonLabel, type Student } from '../lib/model';
-import { byLesson, listRoadmapProgress, setRoadmapWeek, type RmProgress } from '../lib/roadmap';
+import { byLesson, listRoadmapProgress, setParentNote, setRoadmapWeek, type RmProgress } from '../lib/roadmap';
 
 const fmtDate = (t: number) => new Date(t).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
@@ -203,7 +204,7 @@ export function ScratchResults({ s }: { s: Student }) {
           .map((l) => (
             <div key={l.id} className="stack" style={{ marginTop: 12 }}>
               {(by.get(l.id) ?? []).map((p) => (
-                <Attempt key={p.attempt} p={p} openPrompt={l.open} />
+                <Attempt key={p.attempt} p={p} openPrompt={l.open} sid={s.id} />
               ))}
             </div>
           ))}
@@ -212,7 +213,7 @@ export function ScratchResults({ s }: { s: Student }) {
   );
 }
 
-function Attempt({ p, openPrompt }: { p: RmProgress; openPrompt: string }) {
+function Attempt({ p, openPrompt, sid }: { p: RmProgress; openPrompt: string; sid?: string }) {
   const mins = Math.max(1, Math.round((p.finishedAt - p.startedAt) / 60000));
   return (
     <div className="card" style={{ background: '#fbfcff' }}>
@@ -244,6 +245,49 @@ function Attempt({ p, openPrompt }: { p: RmProgress; openPrompt: string }) {
       </div>
       <div className="note" style={{ marginTop: 6 }}>
         {p.openAnswer || <span className="muted">Con chưa viết.</span>}
+      </div>
+      {p.shots?.length ? (
+        <div style={{ marginTop: 8 }} data-testid="parent-shots">
+          <div className="small">
+            <b>📸 Ảnh con nộp</b> (bấm ảnh để phóng to)
+          </div>
+          <Shots shots={p.shots} />
+        </div>
+      ) : null}
+      {sid && <ParentNote sid={sid} p={p} />}
+    </div>
+  );
+}
+
+function ParentNote({ sid, p }: { sid: string; p: RmProgress }) {
+  const [v, setV] = useState(p.parentNote ?? '');
+  const [st, setSt] = useState<'' | 'saving' | 'ok' | 'err'>('');
+  return (
+    <div className="stack" style={{ marginTop: 8 }}>
+      <div className="small">
+        <b>Nhận xét của bố mẹ</b> (con sẽ thấy ở trang Scratch của con)
+      </div>
+      <textarea rows={2} value={v} onChange={(e) => (setV(e.target.value), setSt(''))} placeholder="Ví dụ: Con ghép khối đúng thứ tự rồi, lần sau thử thêm khối đợi nhé." data-testid="parent-note" />
+      <div className="row">
+        <button
+          className="btn sm"
+          disabled={st === 'saving' || v.trim() === (p.parentNote ?? '')}
+          onClick={async () => {
+            setSt('saving');
+            try {
+              await setParentNote(sid, p.lessonId, p.attempt, v.trim().slice(0, 1000));
+              p.parentNote = v.trim().slice(0, 1000);
+              setSt('ok');
+            } catch {
+              setSt('err');
+            }
+          }}
+          data-testid="parent-note-save"
+        >
+          {st === 'saving' ? 'Đang lưu…' : 'Lưu nhận xét'}
+        </button>
+        {st === 'ok' && <span className="small">Đã lưu.</span>}
+        {st === 'err' && <span className="err">Chưa lưu được, anh/chị thử lại nhé.</span>}
       </div>
     </div>
   );

@@ -33,6 +33,10 @@ export interface RmProgress {
   total: number;
   answers: RmAnswer[];
   openAnswer: string;
+  /** Ảnh chụp màn hình bài thực hành (Scratch), data URL JPEG đã nén */
+  shots?: string[];
+  /** Nhận xét của bố mẹ */
+  parentNote?: string;
 }
 
 export const progressId = (lessonId: string, attempt: number) => `rm_${lessonId}_${attempt}`;
@@ -62,4 +66,9 @@ export function byLesson(list: RmProgress[]) {
   const m = new Map<string, RmProgress[]>();
   for (const p of list) m.set(p.lessonId, [...(m.get(p.lessonId) ?? []), p]);
   return m;
+}
+
+/** Bố mẹ ghi nhận xét vào một lần làm bài */
+export async function setParentNote(sid: string, lessonId: string, attempt: number, note: string) {
+  await updateDoc(doc(db, 'students', sid, 'progress', progressId(lessonId, attempt)), { parentNote: note });
 }
