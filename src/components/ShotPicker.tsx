@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { compressImage } from '../lib/attachments';
 
 export const MAX_SHOTS = 2;
@@ -9,6 +9,30 @@ const SHOT_LEN = 380_000;
 export function ShotPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const boxRef = useRef<HTMLDivElement>(null);
+  const addRef = useRef<(files: Blob[]) => void>(() => {});
+  // Dán Ctrl+V ở bất kỳ đâu trên màn hình nộp bài (không cần bấm vào ô trước); chữ dán vào ô viết vẫn như thường
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const files = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith('image/'));
+      if (!files.length) return;
+      e.preventDefault();
+      addRef.current(files);
+    };
+    // Khi con quay lại tab này từ Scratch thì đặt sẵn con trỏ vào ô nộp ảnh (trừ khi đang viết dở)
+    const onBack = () => {
+      const a = document.activeElement;
+      if (document.visibilityState === 'visible' && (!a || a === document.body)) boxRef.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener('paste', onPaste);
+    document.addEventListener('visibilitychange', onBack);
+    window.addEventListener('focus', onBack);
+    return () => {
+      document.removeEventListener('paste', onPaste);
+      document.removeEventListener('visibilitychange', onBack);
+      window.removeEventListener('focus', onBack);
+    };
+  }, []);
   const add = async (files: Blob[]) => {
     const imgs = files.filter((f) => f.type.startsWith('image/'));
     if (!imgs.length) return setErr('Con chọn hoặc dán một ảnh nhé (ảnh chụp màn hình).');
@@ -30,25 +54,28 @@ export function ShotPicker({ value, onChange }: { value: string[]; onChange: (v:
       setBusy(false);
     }
   };
+  addRef.current = (files) => {
+    if (!busy) add(files);
+  };
   return (
     <div
       className="card stack"
       style={{ background: '#fbfcff', borderStyle: 'dashed' }}
       tabIndex={0}
-      onPaste={(e) => {
-        const fs = Array.from(e.clipboardData.files);
-        if (fs.length) {
-          e.preventDefault();
-          add(fs);
-        }
-      }}
+      ref={boxRef}
       data-testid="shot-picker"
     >
       <b>📸 Nộp ảnh chụp kịch bản Scratch của con (không bắt buộc)</b>
       <div className="small muted">
-        <b>Cách chụp trên Windows:</b> bấm cùng lúc <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>, kéo chuột khoanh vùng các khối lệnh. Rồi bấm vào ô này và bấm <kbd>Ctrl</kbd> + <kbd>V</kbd> để dán.
+        <b>Cách nộp:</b>
         <br />
-        Trên máy Mac: <kbd>Cmd</kbd> + <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> rồi dán bằng <kbd>Cmd</kbd> + <kbd>V</kbd>. Hoặc bấm “Chọn ảnh” nếu đã lưu ảnh thành tệp.
+        1. Mở Scratch trước, để các khối lệnh hiện trên màn hình.
+        <br />
+        2. Chụp màn hình bằng phím chụp của máy, ví dụ <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> hoặc <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> (tùy máy), rồi kéo chuột khoanh vùng các khối.
+        <br />
+        3. Quay lại tab MING MATH &amp; AI LAB và bấm <kbd>Ctrl</kbd> + <kbd>V</kbd>. Ảnh sẽ hiện ngay ở đây.
+        <br />
+        Nếu đã lưu ảnh thành tệp thì bấm “Chọn ảnh”. Máy Mac: <kbd>Cmd</kbd> + <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd>, rồi <kbd>Cmd</kbd> + <kbd>V</kbd>.
       </div>
       {value.length > 0 && (
         <div className="row" style={{ flexWrap: 'wrap', gap: 10 }}>
